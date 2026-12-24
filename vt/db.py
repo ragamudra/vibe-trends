@@ -51,6 +51,17 @@ CREATE TABLE IF NOT EXISTS llm_calls (
   output_tokens INTEGER, cost_usd REAL, stop_reason TEXT, response TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS limitations (id INTEGER PRIMARY KEY AUTOINCREMENT, stage TEXT, description TEXT);
 CREATE TABLE IF NOT EXISTS params (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS http_cache (key TEXT PRIMARY KEY, status INTEGER, body TEXT, fetched_at TEXT);
+CREATE TABLE IF NOT EXISTS feature_evidence (
+  evidence_id TEXT PRIMARY KEY, prediction_id TEXT, source TEXT, metric TEXT, value REAL, unit TEXT,
+  period_start TEXT, period_end TEXT, geography TEXT, source_url TEXT, detail TEXT, retrieved_at TEXT,
+  query TEXT, relevance TEXT, method TEXT, missing_reason TEXT);
+CREATE TABLE IF NOT EXISTS history (
+  history_id TEXT PRIMARY KEY, expert_id TEXT, forecast TEXT, made_on TEXT, deadline TEXT, original_url TEXT,
+  outcome TEXT, outcome_url TEXT, grade TEXT, basis TEXT, rationale TEXT, reviewer TEXT);
+CREATE TABLE IF NOT EXISTS accuracy (
+  expert_id TEXT, basis TEXT, correct INTEGER, partial INTEGER, incorrect INTEGER, unresolved INTEGER,
+  denominator INTEGER, accuracy REAL, PRIMARY KEY (expert_id, basis));
 """
 
 
@@ -64,6 +75,10 @@ def connect():
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(SCHEMA)
+    for table, col in (("experts", "merged_into TEXT"), ("statements", "voice_id TEXT"),
+                       ("predictions", "wikipedia_article TEXT")):
+        if col.split()[0] not in [r[1] for r in con.execute(f"PRAGMA table_info({table})")]:
+            con.execute(f"ALTER TABLE {table} ADD COLUMN {col}")
     return con
 
 

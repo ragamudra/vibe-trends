@@ -52,7 +52,8 @@ Rules:
    general commentary or opinions without a testable outcome, vague "could"/"might" possibilities, and forecasts
    whose deadline is after 2030 or already passed.
 6. Attribute to the actual speaker. If the article's author makes the forecast, the speaker is the author (or the
-   publication if no author is named). Use full names as written.
+   publication if no author is named). Use a person's full name, or an organisation's short standard name
+   (e.g. "AI Futures Project", "Gartner"), with no member lists, roles or descriptions in `speaker`.
 7. If the source contains no forecasts, return is_forecast_source false and empty arrays.
 
 Source URL: {url}

@@ -28,6 +28,42 @@ def _text(s):
     return s["outcome"] + (f" (scope: {s['scope']})" if s["scope"] else "")
 
 
+# ---- Voice resolution ------------------------------------------------------------------------------
+VOICE_SCHEMA = llm.obj({"groups": {"type": "array", "items": llm.obj({
+    "canonical_name": {"type": "string"},
+    "expert_ids": {"type": "array", "items": {"type": "string"}},
+})}})
+
+VOICE_PROMPT = """Below are speaker names extracted from AI forecast articles. Some refer to the same person or
+organisation under different spellings, with or without titles, or with member lists
+(e.g. "AI 2027 project" and "AI Futures Project (Daniel Kokotajlo, ...)" are one voice).
+Return ONLY groups of two or more IDs that are certainly the same voice. A person and the organisation they
+work for are DIFFERENT voices. When unsure, do not group.
+
+{rows}"""
+
+
+def voices(con, chunk=400):
+    """Merge aliases into one voice so repeated names never add votes. Raw attribution stays in expert_id."""
+    con.execute("UPDATE experts SET merged_into=NULL")
+    experts = con.execute("SELECT expert_id, name, type, affiliation FROM experts ORDER BY name_key").fetchall()
+    valid = {e["expert_id"] for e in experts}
+    merged = 0
+    for i in range(0, len(experts), chunk):
+        part = experts[i:i + chunk]
+        rows = "\n".join(f"- {e['expert_id']}: {e['name']} ({e['type']}; {e['affiliation'] or '-'})" for e in part)
+        data, _ = llm.call_json(con, "voices", part[0]["expert_id"], VOICE_PROMPT.format(rows=rows), VOICE_SCHEMA)
+        for g in (data or {}).get("groups", []):
+            ids = sorted(dict.fromkeys(x for x in g["expert_ids"] if x in valid))
+            for x in ids[1:]:
+                con.execute("UPDATE experts SET merged_into=? WHERE expert_id=?", (ids[0], x))
+                merged += 1
+    con.execute("""UPDATE statements SET voice_id = COALESCE(
+                     (SELECT merged_into FROM experts e WHERE e.expert_id = statements.expert_id), expert_id)""")
+    con.commit()
+    print(f"{len(experts)} speaker names -> {len(experts) - merged} distinct voices")
+
+
 # ---- Clustering ------------------------------------------------------------------------------------
 def cluster(con):
     stmts = con.execute("SELECT statement_id, outcome, scope FROM statements ORDER BY statement_id").fetchall()
@@ -88,6 +124,8 @@ Same prediction = same outcome, same scope, compatible conditions and the same d
 - Opposite stances about the same outcome and date belong TOGETHER (dissent is preserved through stance).
 - Split when scope differs (e.g. 'scientists supervise AI research' vs 'fully autonomous AI research'),
   when conditions change what is tested, or when deadline years differ.
+- Do NOT split for a different month or date precision within the same year (2027-05 vs 2027-08 vs 2027 is
+  the same deadline year), for different stated probabilities, or for small wording differences in scope.
 - Every statement ID must appear in exactly one group. A statement may be alone in its group.
 - canonical_outcome: one stance-neutral, testable sentence.
 
@@ -176,7 +214,8 @@ def review(con, max_chunk=30):
 TAG_SCHEMA = llm.obj({"items": {"type": "array", "items": llm.obj({
     "prediction_id": {"type": "string"},
     "categories": {"type": "array", "items": {"type": "string", "enum": list(config.TAXONOMY)}},
-    "evidence_query": {"type": "string", "description": "3-6 keywords to search papers/GitHub for this topic"},
+    "evidence_query": {"type": "string", "description": "2-4 plain keywords naming the technology or topic, for paper/GitHub/forum search, e.g. 'humanoid robots' or 'AI coding agents'"},
+    "wikipedia_article": {"type": "string", "description": "Exact title of the closest existing English Wikipedia article on the topic, e.g. 'Humanoid robot'"},
 })}})
 
 TAG_PROMPT = """Assign one or more category tags to each reviewed AI prediction. Tags are filters only.
@@ -218,8 +257,8 @@ def tag(con, batch=25):
                 continue
             for c in dict.fromkeys(it["categories"]):
                 con.execute("INSERT OR IGNORE INTO tags VALUES (?,?,?)", (it["prediction_id"], "category", c))
-            con.execute("UPDATE predictions SET evidence_query=? WHERE prediction_id=?",
-                        (it["evidence_query"], it["prediction_id"]))
+            con.execute("UPDATE predictions SET evidence_query=?, wikipedia_article=? WHERE prediction_id=?",
+                        (it["evidence_query"], it["wikipedia_article"], it["prediction_id"]))
     for p in preds:
         h, flag = horizon(p["deadline"])
         con.execute("UPDATE predictions SET horizon=?, timing_flag=? WHERE prediction_id=?", (h, flag, p["prediction_id"]))
@@ -256,7 +295,7 @@ def _competition_rank(items):
 def rank(con):
     for t in ("votes", "ranks"):
         con.execute(f"DELETE FROM {t}")
-    rows = con.execute("""SELECT ps.prediction_id, s.expert_id, s.statement_id, s.stance, s.stated_probability
+    rows = con.execute("""SELECT ps.prediction_id, COALESCE(s.voice_id, s.expert_id) AS expert_id, s.statement_id, s.stance, s.stated_probability
                           FROM prediction_statements ps JOIN statements s USING (statement_id)""").fetchall()
     by = {}
     for r in rows:
@@ -281,7 +320,7 @@ def rank(con):
             con.execute("INSERT INTO ranks VALUES ('prediction',?,?,?,?,?)", (pid, view, rk, s, o))
 
     # Raw cluster ranking, kept separate (methodology): distinct voices across all members, before review.
-    craw = con.execute("""SELECT cm.cluster_id, s.expert_id, s.stance, s.stated_probability FROM cluster_members cm
+    craw = con.execute("""SELECT cm.cluster_id, COALESCE(s.voice_id, s.expert_id) AS expert_id, s.stance, s.stated_probability FROM cluster_members cm
                           JOIN statements s USING (statement_id)""").fetchall()
     cv = {}
     for r in craw:

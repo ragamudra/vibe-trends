@@ -23,7 +23,7 @@ USD_TO_INR = 86.0
 BUDGET_INR = 500.0                     # hard stop: no new Claude call once spend reaches this
 EFFORT = {"extract": "medium", "review": "medium", "tag": "low"}
 
-EMBED_MODEL = "sentence-transformers/all-mpnet-base-v2"
+EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"   # all-mpnet-base-v2 is better but a 420 MB download
 CLUSTER_THRESHOLD = 0.30               # cosine distance, average linkage; see `sensitivity` output
 SENSITIVITY_THRESHOLDS = [0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50]
 
@@ -107,6 +107,15 @@ EXPERTS = {
         "State of AI Report", "Stanford HAI", "Epoch AI", "METR", "CB Insights", "Morgan Stanley", "EY India",
     ],
 }
+
+# ---- Evidence features (stored beside the ranking; no weights until approved) ------------------------
+CURRENT_PERIOD = ("2025-12-25", "2026-12-24")   # 12 months to the cutoff
+PRIOR_PERIOD = ("2024-12-25", "2025-12-24")     # the 12 months before, for growth
+APPLIED_MAX_RESULTS = 5                          # Tavily results per prediction for deployments/funding
+HISTORY_MAX_VOICES = 40                          # voices checked for past forecast accuracy
+GITHUB_DELAY_S = 6.5                             # 10 searches/min without a token; set GITHUB_TOKEN for 30/min
+REDDIT_DELAY_S = 6.5
+UA_RESEARCH = "VibeTrendsResearch/2.0 (non-commercial AI forecast study)"
 
 TAXONOMY = {
     "C01": "Foundational AI Research",

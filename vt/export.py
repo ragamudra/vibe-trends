@@ -5,7 +5,7 @@ import json
 from . import config, db
 
 TABLES = ["queries", "results", "articles", "experts", "statements", "exclusions", "clusters", "cluster_members",
-          "linkage", "reviews", "predictions", "prediction_statements", "tags", "votes", "ranks", "coverage",
+          "linkage", "reviews", "predictions", "prediction_statements", "tags", "votes", "ranks", "feature_evidence", "features", "history", "accuracy", "coverage",
           "limitations", "params"]
 
 RANK_VIEW = """
