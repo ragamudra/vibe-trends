@@ -1,0 +1,344 @@
+<title>Vibe Trends 2027</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Which AI forecasts for 2027–2030 have the most support from Indian and global voices, and what evidence sits behind them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; a sticky filter bar; a ranked ledger where each row carries a 2027–2030 deadline track */
+:root {
+  --paper: #f3f6f5; --surface: #ffffff; --ink: #14201d; --muted: #586964; --line: #d6dfdc;
+  --accent: #0b6e5a; --accent-soft: #dcefe9; --india: #b45f0c; --india-soft: #f7e7d6;
+  --oppose: #a8423b; --oppose-soft: #f6e1df; --neutral: #e7ecea;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0e1513; --surface: #151f1c; --ink: #e5eeeb; --muted: #95a6a0; --line: #26332f;
+  --accent: #46c2a3; --accent-soft: #163a31; --india: #e9a256; --india-soft: #3a2a17;
+  --oppose: #e0817a; --oppose-soft: #3b2220; --neutral: #1e2a27; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #0e1513; --surface: #151f1c; --ink: #e5eeeb; --muted: #95a6a0; --line: #26332f;
+  --accent: #46c2a3; --accent-soft: #163a31; --india: #e9a256; --india-soft: #3a2a17;
+  --oppose: #e0817a; --oppose-soft: #3b2220; --neutral: #1e2a27; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper) }
+.wrap { max-width: 1040px; margin: 0 auto }
+a { color: var(--accent) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums }
+
+header.hero { padding-block: 48px 28px; display: grid; gap: 14px }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+h1 { font: 700 clamp(30px, 5.2vw, 52px)/1.04 var(--display); margin: 0; text-wrap: balance; max-width: 18ch; letter-spacing: -.01em }
+.lede { max-width: 64ch; color: var(--muted); margin: 0; font-size: 16px }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 6px }
+.fact b { display: block; font: 600 24px/1.1 var(--mono); color: var(--ink) }
+.fact span { font-size: 12.5px; color: var(--muted) }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper);
+  border-bottom: 1px solid var(--line); padding-block: 12px; display: grid; gap: 10px }
+.row-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface) }
+.seg button { border: 0; background: none; color: var(--ink); font: 500 13px var(--body); padding: 6px 11px; cursor: pointer }
+.seg button + button { border-left: 1px solid var(--line) }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper) }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px;
+  font: 500 12.5px var(--body); padding: 4px 10px; cursor: pointer }
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink) }
+.chip.india[aria-pressed="true"] { background: var(--india-soft); border-color: var(--india) }
+input[type="search"], select { font: 14px var(--body); padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--ink); min-width: 0 }
+input[type="search"] { flex: 1 1 220px }
+.count { font-size: 13px; color: var(--muted) }
+.cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin }
+.cats .chip { white-space: nowrap }
+
+ol.ledger { list-style: none; margin: 0; padding: 0 }
+.item { border-bottom: 1px solid var(--line) }
+.item > button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) 11.5rem; gap: 6px 16px; padding: 16px 4px; align-items: start }
+.item > button:hover .outcome { color: var(--accent) }
+.rk { font: 600 20px/1.2 var(--mono); color: var(--muted) }
+.rk small { display: block; font: 400 11px var(--mono); margin-top: 2px }
+.outcome { font: 600 16.5px/1.35 var(--body); margin: 0; text-wrap: pretty }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
+.tag { font: 500 11.5px var(--body); padding: 2px 8px; border-radius: 5px; background: var(--neutral); color: var(--ink) }
+.tag.type { background: var(--accent-soft) }
+.tag.india { background: var(--india-soft) }
+.side { display: grid; gap: 8px; justify-items: end; text-align: right }
+.score { font: 600 18px var(--mono) }
+.score small { font-size: 11px; color: var(--muted); font-weight: 400; display: block }
+.support { font-size: 12.5px; color: var(--muted) }
+.support b { color: var(--ink) } .support .against { color: var(--oppose) }
+.track { width: 100%; max-width: 11rem; position: relative; height: 22px }
+.track .axis { position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--line) }
+.track .yr { position: absolute; top: 12px; font: 10px var(--mono); color: var(--muted); transform: translateX(-50%) }
+.track .tick { position: absolute; top: 4px; width: 1px; height: 8px; background: var(--line) }
+.track .dot { position: absolute; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
+  transform: translateX(-50%); box-shadow: 0 0 0 3px var(--paper) }
+.track .dot.none { background: none; border: 2px dashed var(--muted) }
+
+.detail { padding: 4px 4px 24px 4.2rem; display: grid; gap: 22px; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) }
+.detail h3 { font: 600 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px }
+.quotes { display: grid; gap: 12px }
+.q { border-left: 2px solid var(--line); padding-left: 12px }
+.q.support { border-color: var(--accent) } .q.oppose { border-color: var(--oppose) }
+.q blockquote { margin: 0 0 4px; font-size: 14.5px }
+.q .who { font-size: 12.5px; color: var(--muted) }
+.q .who b { color: var(--ink); font-weight: 600 }
+.pill { display: inline-block; font: 500 11px var(--body); padding: 1px 7px; border-radius: 999px; background: var(--neutral); margin-left: 4px }
+.pill.support { background: var(--accent-soft) } .pill.oppose { background: var(--oppose-soft) }
+.breakdown { display: grid; gap: 7px; margin-bottom: 22px }
+.g { display: grid; grid-template-columns: minmax(0, 1fr) 7rem 2.6rem; gap: 8px; align-items: center; font-size: 13px }
+.g .w { color: var(--muted); font-size: 11.5px }
+.g .meter { height: 8px; background: var(--neutral); border-radius: 4px; overflow: hidden }
+.g .meter i { display: block; height: 100%; background: var(--accent) }
+.g.nodata .meter i { background: repeating-linear-gradient(45deg, var(--line) 0 3px, transparent 3px 6px) }
+.g .v { text-align: right }
+dl.ev { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; margin: 0; font-size: 13px }
+dl.ev dt { color: var(--muted) } dl.ev dd { margin: 0; text-align: right }
+.note { font-size: 12.5px; color: var(--muted); margin: 10px 0 0 }
+.more { display: block; margin: 22px auto; font: 500 14px var(--body); padding: 9px 18px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer }
+.empty { padding: 40px 4px; color: var(--muted) }
+
+section.block { padding-block: 56px 8px; display: grid; gap: 16px }
+h2 { font: 700 clamp(24px, 3.4vw, 32px)/1.1 var(--display); margin: 0; text-wrap: balance }
+.block > p { max-width: 66ch; margin: 0; color: var(--muted) }
+.cov { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px }
+.cov article { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start }
+.cov h4 { margin: 0; font: 600 15px var(--body); display: flex; justify-content: space-between; gap: 8px; align-items: baseline }
+.status { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 2px 8px; border-radius: 5px }
+.status.match { background: var(--accent-soft) } .status.weak { background: var(--india-soft) } .status.gap { background: var(--oppose-soft) }
+.cov ul { margin: 0; padding-left: 18px; font-size: 13.5px; display: grid; gap: 4px }
+.cov a { color: var(--ink) }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; max-width: 70ch }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 10px }
+.steps li::before { content: counter(s); font: 600 14px var(--mono); color: var(--accent); padding-top: 1px }
+.steps b { display: block }
+.tbl { overflow-x: auto }
+table { border-collapse: collapse; font-size: 13.5px; min-width: 480px; width: 100% }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font: 600 11.5px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+td.num { text-align: right }
+ul.caveats { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 70ch }
+footer { padding-block: 48px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); margin-top: 56px }
+
+@media (max-width: 720px) {
+  .item > button { grid-template-columns: 2.4rem minmax(0, 1fr); }
+  .side { grid-column: 2; justify-items: start; text-align: left; grid-template-columns: auto auto; align-items: center; gap: 4px 14px }
+  .side .track { grid-column: 1 / -1 }
+  .detail { grid-template-columns: minmax(0, 1fr); padding-left: 4px }
+}
+@media (prefers-reduced-motion: no-preference) { .item > button .outcome { transition: color .15s } }
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow" id="window">Forecasts published 1 Oct – 24 Dec 2026</div>
+    <h1>What AI's forecasters expect, 2027 to 2030</h1>
+    <p class="lede">We collected public AI predictions from Indian and global voices, grouped the ones that say the same thing, and ranked them by how many distinct voices back them and the evidence behind each idea. Open any prediction to see who said it and why it ranks where it does.</p>
+    <div class="facts" id="facts"></div>
+  </header>
+
+  <div class="bar" role="region" aria-label="Filters">
+    <div class="row-ctl">
+      <div class="seg" role="group" aria-label="Horizon" id="f-horizon">
+        <button aria-pressed="true" data-v="">All years</button><button aria-pressed="false" data-v="Short term">2027</button><button aria-pressed="false" data-v="Long term">2028–2030</button>
+      </div>
+      <div class="seg" role="group" aria-label="Kind of prediction" id="f-type">
+        <button aria-pressed="true" data-v="">All kinds</button><button aria-pressed="false" data-v="trend">Trends</button><button aria-pressed="false" data-v="milestone">Milestones</button><button aria-pressed="false" data-v="metric">Numbers</button>
+      </div>
+      <button class="chip india" id="f-india" aria-pressed="false">Indian voices</button>
+    </div>
+    <div class="cats" id="f-cats" role="group" aria-label="Categories"></div>
+    <div class="row-ctl">
+      <input type="search" id="f-q" placeholder="Search predictions or voices" aria-label="Search predictions or voices">
+      <label class="count" for="f-sort">Sort</label>
+      <select id="f-sort"><option value="score">Overall score</option><option value="support">Most supporters</option><option value="deadline">Soonest deadline</option></select>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <ol class="ledger" id="list"></ol>
+  <button class="more" id="more" hidden>Show more</button>
+
+  <section class="block" id="coverage">
+    <h2>Topics we checked for</h2>
+    <p>Before ranking, we listed six topics a reader would expect in an AI outlook and checked whether the collected predictions cover them. A gap means our sources said little about it in this window. Topics get no bonus in the ranking.</p>
+    <div class="cov" id="cov"></div>
+  </section>
+
+  <section class="block" id="method">
+    <h2>How the ranking works</h2>
+    <ol class="steps">
+      <li><div><b>Search</b>Broad, India-focused and named-expert searches for forecasts published in the study window. Every result is kept, including searches that found nothing.</div></li>
+      <li><div><b>Read</b>Each article is read by a language model that records testable predictions with the speaker, deadline, stance and a short quote. Company product plans, vague possibilities and general commentary are set aside with a reason.</div></li>
+      <li><div><b>Group</b>Predictions that mean the same thing are grouped using sentence embeddings, then reviewed so that different deadlines, scopes or conditions stay separate. People who disagree about the same outcome stay together, as supporters and opponents.</div></li>
+      <li><div><b>Count</b>Each voice counts once per prediction, however many articles repeat it. Stated odds above 50% count as support.</div></li>
+      <li><div><b>Measure</b>For each idea we look up research papers, new GitHub projects, Hacker News stories, Wikipedia pageviews, real deployments and funding, and the past accuracy of its supporters.</div></li>
+      <li><div><b>Score</b>Each group of measures is scaled from 0 to 1 against the other predictions and combined with the weights below. A group with no data counts as neutral (0.5).</div></li>
+    </ol>
+    <div class="tbl"><table id="weights"><thead><tr><th>Measure</th><th>What it uses</th><th class="num">Weight</th></tr></thead><tbody></tbody></table></div>
+    <h2 style="font-size:20px">What the ranking is not</h2>
+    <ul class="caveats" id="caveats">
+      <li>It is not a probability. A high score means many voices back an idea and there is activity around it, not that it will happen.</li>
+      <li>The sample is what our searches found in one window. Voices who published elsewhere, or in other languages, are under-represented.</li>
+    </ul>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => n == null ? "—" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : n.toLocaleString("en-IN");
+const pct = g => g == null ? "—" : (g >= 0 ? "+" : "") + Math.round(g * 100) + "%";
+const dateFmt = d => d ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+const TYPE = { trend: "Trend", milestone: "Milestone", metric: "Number" };
+const STANCE = { support: "expects it", oppose: "doubts it", even: "50/50", below_half: "under 50%", unclear: "unclear" };
+const MATURITY = { research: "Research stage", prototype: "Prototype", pilot: "Pilots", early_deployment: "Early deployment", widespread: "Widespread use" };
+const PAGE = 40;
+let DATA, view = [], shown = PAGE, open = new Set();
+const state = { horizon: "", type: "", india: false, cats: new Set(), q: "", sort: "score" };
+
+function track(deadline) {
+  const y = parseInt((deadline || "").slice(0, 4), 10);
+  const years = [2027, 2028, 2029, 2030];
+  const x = yr => 6 + (yr - 2027) / 3 * 88;
+  let dot = "";
+  if (y >= 2027 && y <= 2030) {
+    const m = parseInt((deadline || "").slice(5, 7), 10);
+    dot = `<span class="dot" style="left:${x(y + (m ? (m - 6) / 12 : 0))}%" title="Deadline ${esc(deadline)}"></span>`;
+  } else dot = `<span class="dot none" style="left:50%" title="${deadline ? "Deadline " + esc(deadline) : "No deadline stated"}"></span>`;
+  return `<div class="track" aria-hidden="true"><span class="axis"></span>${years.map(yr => `<span class="tick" style="left:${x(yr)}%"></span><span class="yr" style="left:${x(yr)}%">${String(yr).slice(2)}</span>`).join("")}${dot}</div>`;
+}
+
+function rankWithin(list) {
+  const key = p => state.sort === "support" ? [-(p.supporters - p.opponents), -p.score] : [-p.score, 0];
+  const sorted = [...list].sort((a, b) => {
+    if (state.sort === "deadline") return (a.deadline || "9999").localeCompare(b.deadline || "9999") || b.score - a.score;
+    const ka = key(a), kb = key(b); return ka[0] - kb[0] || ka[1] - kb[1];
+  });
+  let last = null, r = 0;
+  sorted.forEach((p, i) => { const k = state.sort === "support" ? p.supporters - p.opponents : p.score; if (k !== last) { r = i + 1; last = k } p._pos = state.sort === "deadline" ? i + 1 : r });
+  return sorted;
+}
+
+function apply() {
+  const q = state.q.trim().toLowerCase();
+  view = rankWithin(DATA.predictions.filter(p =>
+    (!state.horizon || p.horizon === state.horizon) && (!state.type || p.type === state.type) &&
+    (!state.india || p.india) && [...state.cats].every(c => p.categories.includes(c)) &&
+    (!q || p.outcome.toLowerCase().includes(q) || p.voices.some(v => v.name.toLowerCase().includes(q)))));
+  render();
+}
+
+function itemHTML(p) {
+  const cats = p.categories.map(c => `<span class="tag">${esc(DATA.meta.categories[c] || c)}</span>`).join("");
+  const isOpen = open.has(p.id);
+  const sup = p.supporters, opp = p.opponents;
+  return `<li class="item" id="p-${p.id}">
+    <button aria-expanded="${isOpen}" aria-controls="d-${p.id}" data-id="${p.id}">
+      <div class="rk num">${p._pos}${p._pos !== p.rank ? `<small>overall ${p.rank}</small>` : ""}</div>
+      <div><p class="outcome">${esc(p.outcome)}</p>
+        <div class="meta">${p.type ? `<span class="tag type">${TYPE[p.type]}</span>` : ""}${p.india ? `<span class="tag india">Indian voice</span>` : ""}${cats}</div></div>
+      <div class="side"><div class="score num">${p.score.toFixed(2)}<small>score</small></div>
+        <div class="support"><b class="num">${sup}</b> ${sup === 1 ? "voice backs" : "voices back"} it${opp ? ` · <span class="against num">${opp} against</span>` : ""}</div>
+        ${track(p.deadline)}</div>
+    </button>
+    <div class="detail" id="d-${p.id}" ${isOpen ? "" : "hidden"}>${isOpen ? detailHTML(p) : ""}</div>
+  </li>`;
+}
+
+function detailHTML(p) {
+  const quotes = p.statements.map(s => `<div class="q ${s.stance === "support" ? "support" : s.stance === "oppose" ? "oppose" : ""}">
+      <blockquote>“${esc(s.quote)}”</blockquote>
+      <div class="who"><b>${esc(s.voice)}</b>${s.geo === "India" ? " · India" : ""}<span class="pill ${s.stance}">${STANCE[s.stance] || s.stance}${s.prob ? " · " + esc(s.prob) : ""}</span><br>
+      <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.site)}</a>${s.published ? " · " + dateFmt(s.published) : ""}</div></div>`).join("");
+  const groups = DATA.meta.groups.filter(g => g.weight > 0).map(g => {
+    const v = p.groups[g.key], nd = p.neutral.includes(g.key);
+    return `<div class="g ${nd ? "nodata" : ""}"><div>${esc(g.label)} <span class="w">${g.weight}%</span></div>
+      <div class="meter" title="${nd ? "No data: counted as neutral" : ""}"><i style="width:${Math.round((v ?? .5) * 100)}%"></i></div>
+      <div class="v num">${nd ? "n/a" : (v ?? 0).toFixed(2)}</div></div>`;
+  }).join("");
+  const e = p.evidence;
+  const rows = [
+    ["Research papers, past 12 months", e.papers != null ? `${fmt(e.papers)} <span class="w">(${pct(e.papers_growth)})</span>` : null],
+    ["New GitHub projects, past 12 months", e.repos != null ? `${fmt(e.repos)} <span class="w">(${pct(e.repos_growth)})</span>` : null],
+    ["Hacker News stories, past 12 months", e.hn_stories != null ? `${fmt(e.hn_stories)} <span class="w">(${pct(e.hn_growth)})</span>` : null],
+    ["Wikipedia views, past 12 months", e.wiki_views != null ? `${fmt(e.wiki_views)} <span class="w">(${pct(e.wiki_growth)})</span>` : null],
+    ["How mature the technology is", p.maturity ? MATURITY[p.maturity] || p.maturity : null],
+    ["Deployments found", e.deployments], ["Companies investing", e.investors], ["Funding rounds found", e.funding_rounds],
+    ["Supporters' past accuracy", e.track_record != null ? Math.round(e.track_record * 100) + "%" : null],
+  ].map(([k, v]) => `<dt>${k}</dt><dd class="num">${v == null ? "—" : v}</dd>`).join("");
+  return `<div><h3>Who said it</h3><div class="quotes">${quotes || '<p class="note">No quotes recorded.</p>'}</div></div>
+    <div><h3>Why it ranks here</h3><div class="breakdown">${groups}</div>
+      <h3>Evidence around the idea</h3><dl class="ev">${rows}</dl>
+      <p class="note">Growth compares the past 12 months with the 12 before. A dash means no data was found. These numbers describe activity around the topic, not proof that this prediction will happen.</p></div>`;
+}
+
+function render() {
+  const list = $("#list");
+  list.innerHTML = view.length ? view.slice(0, shown).map(itemHTML).join("") : `<li class="empty">No predictions match these filters. Try removing a category or clearing the search.</li>`;
+  $("#count").textContent = `${view.length.toLocaleString("en-IN")} of ${DATA.predictions.length.toLocaleString("en-IN")} predictions`;
+  $("#more").hidden = view.length <= shown;
+  $("#more").textContent = `Show ${Math.min(PAGE, view.length - shown)} more`;
+}
+
+function toggle(id) {
+  const btn = $(`#p-${CSS.escape(id)} > button`), d = $(`#d-${CSS.escape(id)}`);
+  const p = DATA.predictions.find(x => x.id === id);
+  if (open.has(id)) { open.delete(id); d.hidden = true; d.innerHTML = ""; btn.setAttribute("aria-expanded", "false"); }
+  else { open.add(id); d.innerHTML = detailHTML(p); d.hidden = false; btn.setAttribute("aria-expanded", "true");
+    if (location.hash !== "#p-" + id) history.replaceState(null, "", "#p-" + id); }
+}
+
+function seg(id, key) {
+  $(id).addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    state[key] = b.dataset.v; shown = PAGE; apply();
+  });
+}
+
+function openFromHash() {
+  const m = location.hash.match(/^#p-([A-Za-z0-9]+)$/); if (!m) return;
+  const id = m[1], i = view.findIndex(p => p.id === id);
+  if (i < 0) return;
+  if (i >= shown) { shown = i + 1; render(); }
+  if (!open.has(id)) toggle(id);
+  $(`#p-${CSS.escape(id)}`).scrollIntoView({ block: "start" });
+}
+
+fetch("data.json").then(r => r.json()).then(d => {
+  DATA = d; const m = d.meta;
+  $("#window").textContent = `Forecasts published ${dateFmt(m.from)} – ${dateFmt(m.through)}`;
+  $("#facts").innerHTML = [[m.predictions, "distinct predictions"], [m.voices, "voices"], [m.india_voices, "Indian voices"], [m.articles, "sources read"]]
+    .map(([n, l]) => `<div class="fact"><b>${fmt(n)}</b><span>${l}</span></div>`).join("");
+  $("#f-cats").innerHTML = Object.entries(m.categories).map(([k, v]) => `<button class="chip" aria-pressed="false" data-c="${k}">${esc(v)}</button>`).join("");
+  $("#weights tbody").innerHTML = m.groups.filter(g => g.weight > 0).map(g => `<tr><td>${esc(g.label)}</td><td>${esc(g.about)}</td><td class="num">${g.weight}%</td></tr>`).join("");
+  $("#caveats").insertAdjacentHTML("beforeend", m.gaps.map(g => `<li>${esc(g)}.</li>`).join(""));
+  const byId = Object.fromEntries(d.predictions.map(p => [p.id, p]));
+  $("#cov").innerHTML = d.coverage.map(c => `<article><h4>${esc(c.topic)} <span class="status ${c.status}">${c.status}</span></h4>
+    ${c.prediction_ids.length ? `<ul>${c.prediction_ids.slice(0, 4).filter(id => byId[id]).map(id => `<li><a href="#p-${id}">${esc(byId[id].outcome)}</a></li>`).join("")}</ul>` : `<p class="note">No closely matching predictions in this window.</p>`}</article>`).join("");
+  $("#foot").innerHTML = `Run ${esc(m.run_id)} · data generated ${dateFmt(m.generated.slice(0, 10))} · ${fmt(m.queries)} searches, ${fmt(m.articles_found)} articles found, ${fmt(m.statements)} statements · predictions read by ${esc(m.model)}. Quotes are short excerpts; follow the links for the full source.`;
+  apply(); openFromHash();
+}).catch(() => { $("#list").innerHTML = `<li class="empty">The data file could not be loaded. Reload the page to try again.</li>`; });
+
+$("#list").addEventListener("click", e => { const b = e.target.closest(".item > button"); if (b) toggle(b.dataset.id); });
+$("#more").addEventListener("click", () => { shown += PAGE; render(); });
+seg("#f-horizon", "horizon"); seg("#f-type", "type");
+$("#f-india").addEventListener("click", e => { state.india = !state.india; e.currentTarget.setAttribute("aria-pressed", state.india); shown = PAGE; apply(); });
+$("#f-cats").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  const c = b.dataset.c; state.cats.has(c) ? state.cats.delete(c) : state.cats.add(c); b.setAttribute("aria-pressed", state.cats.has(c)); shown = PAGE; apply(); });
+let t; $("#f-q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; shown = PAGE; apply(); }, 150); });
+$("#f-sort").addEventListener("change", e => { state.sort = e.target.value; apply(); });
+window.addEventListener("hashchange", openFromHash);
+</script>
