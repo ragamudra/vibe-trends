@@ -115,7 +115,7 @@ APPLIED_MAX_RESULTS = 5                          # Tavily results per prediction
 HISTORY_MAX_VOICES = 40                          # voices checked for past forecast accuracy
 GITHUB_DELAY_S = 6.5                             # 10 searches/min without a token; set GITHUB_TOKEN for 30/min
 REDDIT_DELAY_S = 6.5
-UA_RESEARCH = "VibeTrendsResearch/2.0 (non-commercial AI forecast study)"
+UA_RESEARCH = "VibeTrendsResearch/2.0 (https://github.com/ragamudra/vibe-trends; non-commercial AI forecast study)"
 
 TAXONOMY = {
     "C01": "Foundational AI Research",

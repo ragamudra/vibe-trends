@@ -183,8 +183,11 @@ APPLIED_PROMPT = """Prediction: {outcome}
 Topic keywords: {q}
 
 From the search results below, record only evidence that is explicitly stated in them:
-- relevance: 'direct' if results speak to this prediction itself, 'topic' if only to the wider topic, 'none' otherwise
-- maturity of the underlying technology today (research / prototype / pilot / early_deployment / widespread / unknown)
+- relevance: 'direct' only if results speak to the specific outcome in the prediction; 'topic' if only to the wider
+  field (e.g. AI in general); 'none' otherwise
+- maturity of the specific technology or capability the prediction is about (research / prototype / pilot /
+  early_deployment / widespread / unknown). Judge that capability, not AI in general. If the prediction is about a
+  market figure, policy or event rather than a technology, use unknown.
 - verified real-world deployments (organisation + what), companies investing in it, and funding rounds with amounts
 Every item needs the URL of the result it came from. Do not use outside knowledge. Empty lists are fine.
 
