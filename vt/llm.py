@@ -43,8 +43,10 @@ def call_json(con, stage, item_id, prompt, schema, max_tokens=16000):
         row = con.execute("SELECT response, stop_reason FROM llm_calls WHERE cache_key=?", (key,)).fetchone()
         if row:
             return (json.loads(row["response"]) if row["response"] else None), "cached"
-        if db.spent_usd(con) * config.USD_TO_INR >= config.BUDGET_INR:
-            raise BudgetExceeded(f"Budget of ₹{config.BUDGET_INR:.0f} reached")
+        spent_inr = db.spent_usd(con) * config.USD_TO_INR
+        cap = min(config.BUDGET_INR, config.STAGE_BUDGET_INR.get(stage, config.BUDGET_INR))
+        if spent_inr >= cap:
+            raise BudgetExceeded(f"Budget of ₹{cap:.0f} reached for stage {stage}")
 
     resp = client().messages.create(
         model=config.MODEL,

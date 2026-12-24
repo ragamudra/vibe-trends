@@ -21,6 +21,7 @@ PRICE_IN_PER_M = 0.10                  # USD, prompts up to 100K tokens
 PRICE_OUT_PER_M = 0.50
 USD_TO_INR = 86.0
 BUDGET_INR = 500.0                     # hard stop: no new Claude call once spend reaches this
+STAGE_BUDGET_INR = {"extract": 400.0}  # extraction stops here, keeping ~₹100 for review, tags, evidence and history
 EFFORT = {"extract": "medium", "review": "medium", "tag": "low"}
 
 EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"   # all-mpnet-base-v2 is better but a 420 MB download
