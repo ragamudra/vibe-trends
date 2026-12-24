@@ -4,7 +4,7 @@
   python run.py search --limit 5         # one stage, optionally limited
   python run.py status                   # counts and spend so far
 
-Stages in order: plan search fetch extract voices cluster review tag rank evidence history matrix score coverage export workbook
+Stages in order: plan search fetch extract voices cluster review tag rank evidence history authority matrix score coverage export workbook
 """
 import argparse
 import os
@@ -17,7 +17,7 @@ from dotenv import load_dotenv
 from vt import analyze, config, db, export, extract, features, score, search, workbook
 
 STAGES = ["plan", "search", "fetch", "extract", "voices", "cluster", "review", "tag", "rank", "evidence", "history",
-          "matrix", "score", "coverage", "export", "workbook"]
+          "authority", "matrix", "score", "coverage", "export", "workbook"]
 
 
 def status(con):
@@ -67,6 +67,8 @@ def main():
             features.evidence(con)
         elif s == "history":
             features.history(con)
+        elif s == "authority":
+            features.authority(con)
         elif s == "matrix":
             features.matrix(con)
         elif s == "score":

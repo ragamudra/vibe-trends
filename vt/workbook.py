@@ -61,7 +61,8 @@ def build(con, label):
         "Rank": [f"=RANK(F{r},$F$2:$F${last},0)" for r in range(2, last + 1)],
         "ID": scores["prediction_id"], "Prediction": scores["canonical_outcome"], "Horizon": scores["horizon"],
         "Deadline": scores["deadline"].fillna("").astype(str).map(lambda d: d and "'" + d if "-" in d else d),
-        "Score": [f"=MMULT(L{r}:S{r},Weights!$C$2:$C${len(groups) + 1})/SUM(Weights!$C$2:$C${len(groups) + 1})"
+        "Score": [f"=MMULT(L{r}:{get_column_letter(11 + len(groups))}{r},Weights!$C$2:$C${len(groups) + 1})"
+                  f"/SUM(Weights!$C$2:$C${len(groups) + 1})"
                   for r in range(2, last + 1)],
         "Short-term rank": [f'=IF(D{r}="Short term",COUNTIFS($D$2:$D${last},"Short term",$F$2:$F${last},">"&F{r})+1,"")'
                             for r in range(2, last + 1)],
@@ -73,6 +74,8 @@ def build(con, label):
         comp[label_] = scores[f"g_{key}"]
     comp["Feature coverage"] = scores["feature_coverage"]
     comp["Neutral groups"] = scores["neutral_groups"]
+    ptype = pd.read_sql("SELECT prediction_id, tag_value FROM tags WHERE tag_type='type'", con)
+    comp["Type"] = scores["prediction_id"].map(dict(zip(ptype.prediction_id, ptype.tag_value))).fillna("")
 
     out = config.RUN_DIR / f"VT2027_{label.replace(' ', '_')}.xlsx"
     with pd.ExcelWriter(out, engine="openpyxl") as w:

@@ -367,7 +367,13 @@ def matrix(con):
                           FROM votes v LEFT JOIN accuracy a ON a.expert_id=v.expert_id
                             AND a.basis='pooled_excluding_proxies' AND a.denominator > 0
                           WHERE v.stance='support' GROUP BY 1""", con)
-    df = base.merge(hist, on="prediction_id", how="left").merge(mat, on="prediction_id", how="left")
+    auth = pd.read_sql("""SELECT ps.prediction_id, max(sa.authority) source_authority_max,
+                            avg(sa.authority) source_authority_mean
+                          FROM prediction_statements ps JOIN statements s USING (statement_id)
+                          JOIN articles a USING (article_id) JOIN site_authority sa ON sa.site = a.site
+                          GROUP BY 1""", con)
+    df = (base.merge(hist, on="prediction_id", how="left").merge(mat, on="prediction_id", how="left")
+          .merge(auth, on="prediction_id", how="left"))
     if wide is not None:
         wide = wide.drop(columns=[c for c in wide.columns if c in ("applied_maturity_label",) or c.endswith("_error")],
                          errors="ignore")
@@ -377,3 +383,43 @@ def matrix(con):
     df.to_sql("features", con, if_exists="replace", index=False)
     con.commit()
     print(f"features: {len(df)} predictions x {len(df.columns)} columns; mean coverage {df.feature_coverage.mean():.0%}")
+
+# ---- Source authority (Haiku classifies each site once) ------------------------------------------
+AUTH_SCHEMA = llm.obj({"sites": {"type": "array", "items": llm.obj({
+    "site": {"type": "string"},
+    "category": {"type": "string", "enum": list(config.AUTHORITY)},
+    "rationale": {"type": "string"},
+})}})
+
+AUTH_PROMPT = """Classify each website by what kind of source it is, using the domain and an example article title.
+research_institution = university, research lab, think tank or research group (e.g. Epoch AI, Stanford HAI)
+major_publication = established national or international news or business outlet (e.g. Reuters, Economic Times)
+industry_analyst = analyst or consulting firm (e.g. Gartner, Forrester, McKinsey)
+official_body = government, regulator or multilateral body
+company_official = a company's own site or blog
+trade_media = specialist tech or industry media
+newsletter_or_podcast = Substack, personal newsletter or podcast site
+personal_blog = an individual's blog or small personal site
+aggregator_or_content_farm = SEO content, AI-generated listicles, aggregators
+other = anything else
+If unsure between two, choose the lower-standing category.
+
+{rows}"""
+
+
+def authority(con, batch=60):
+    sites = con.execute("""SELECT a.site, min(a.title) title FROM articles a
+                           WHERE a.article_id IN (SELECT article_id FROM statements) AND a.site NOT IN
+                           (SELECT site FROM site_authority) GROUP BY a.site ORDER BY a.site""").fetchall()
+    for i in range(0, len(sites), batch):
+        part = sites[i:i + batch]
+        rows = "\n".join(f"- {s['site']} | e.g. \"{(s['title'] or '')[:90]}\"" for s in part)
+        data, _ = llm.call_json(con, "authority", part[0]["site"], AUTH_PROMPT.format(rows=rows), AUTH_SCHEMA)
+        valid = {s["site"] for s in part}
+        for it in (data or {}).get("sites", []):
+            if it["site"] in valid:
+                con.execute("INSERT OR REPLACE INTO site_authority VALUES (?,?,?,?)",
+                            (it["site"], it["category"], config.AUTHORITY[it["category"]], it["rationale"]))
+        con.commit()
+    n = con.execute("SELECT count(*) FROM site_authority").fetchone()[0]
+    print(f"authority: {n} sites classified")

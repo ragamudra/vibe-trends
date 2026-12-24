@@ -216,9 +216,11 @@ TAG_SCHEMA = llm.obj({"items": {"type": "array", "items": llm.obj({
     "categories": {"type": "array", "items": {"type": "string", "enum": list(config.TAXONOMY)}},
     "evidence_query": {"type": "string", "description": "2-4 plain keywords naming the technology or topic, for paper/GitHub/forum search, e.g. 'humanoid robots' or 'AI coding agents'"},
     "wikipedia_article": {"type": "string", "description": "Exact title of the closest existing English Wikipedia article on the topic, e.g. 'Humanoid robot'"},
+    "prediction_type": {"type": "string", "enum": ["trend", "milestone", "metric"],
+                        "description": "trend = a lasting shift in adoption, capability, behaviour or markets; milestone = a one-off event or first occurrence (a ruling, launch, declaration, appointment); metric = a specific number or threshold is reached"},
 })}})
 
-TAG_PROMPT = """Assign one or more category tags to each reviewed AI prediction. Tags are filters only.
+TAG_PROMPT = """For each reviewed AI prediction, assign one or more category tags and one prediction type. Tags are filters only.
 Categories:
 {cats}
 
@@ -257,6 +259,7 @@ def tag(con, batch=25):
                 continue
             for c in dict.fromkeys(it["categories"]):
                 con.execute("INSERT OR IGNORE INTO tags VALUES (?,?,?)", (it["prediction_id"], "category", c))
+            con.execute("INSERT OR IGNORE INTO tags VALUES (?,?,?)", (it["prediction_id"], "type", it["prediction_type"]))
             con.execute("UPDATE predictions SET evidence_query=?, wikipedia_article=? WHERE prediction_id=?",
                         (it["evidence_query"], it["wikipedia_article"], it["prediction_id"]))
     for p in preds:

@@ -36,7 +36,7 @@ def score(con):
     scaled = pd.DataFrame({"prediction_id": f["prediction_id"]})
     for c in {c for _, _, _, feats, _ in config.SCORE_GROUPS for c in feats}:
         col = f[c] if c in f else pd.Series([None] * len(f))
-        scaled[c] = (pd.to_numeric(col, errors="coerce") if c in ("supporter_pooled_accuracy", "applied_maturity_level")
+        scaled[c] = (pd.to_numeric(col, errors="coerce") if c in ("supporter_pooled_accuracy", "applied_maturity_level", "source_authority_max", "source_authority_mean")
                      else _pct(col))
 
     out = f[["prediction_id", "canonical_outcome", "horizon", "deadline", "supporters", "opponents",

@@ -141,7 +141,12 @@ SCORE_GROUPS = [
      "Hacker News stories, growth and points (Reddit blocked)"),
     ("public", "Public interest", 5, ["wikipedia_pageviews_current", "wikipedia_pageviews_growth"],
      "Wikipedia pageviews and growth"),
+    ("authority", "Source authority", 0, ["source_authority_max", "source_authority_mean"],
+     "standing of the sites a prediction comes from (research body, major outlet ... personal blog); weight 0 until set"),
 ]
+AUTHORITY = {"research_institution": 1.0, "major_publication": 0.9, "industry_analyst": 0.85, "official_body": 0.85,
+             "company_official": 0.7, "trade_media": 0.6, "newsletter_or_podcast": 0.5, "personal_blog": 0.3,
+             "aggregator_or_content_farm": 0.1, "other": 0.4}
 MATURITY_LEVEL = {"research": 0.0, "prototype": 0.25, "pilot": 0.5, "early_deployment": 0.75, "widespread": 1.0}
 
 TAXONOMY = {

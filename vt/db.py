@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS llm_calls (
   output_tokens INTEGER, cost_usd REAL, stop_reason TEXT, response TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS limitations (id INTEGER PRIMARY KEY AUTOINCREMENT, stage TEXT, description TEXT);
 CREATE TABLE IF NOT EXISTS params (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS site_authority (site TEXT PRIMARY KEY, category TEXT, authority REAL, rationale TEXT);
 CREATE TABLE IF NOT EXISTS http_cache (key TEXT PRIMARY KEY, status INTEGER, body TEXT, fetched_at TEXT);
 CREATE TABLE IF NOT EXISTS feature_evidence (
   evidence_id TEXT PRIMARY KEY, prediction_id TEXT, source TEXT, metric TEXT, value REAL, unit TEXT,
