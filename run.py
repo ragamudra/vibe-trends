@@ -4,7 +4,7 @@
   python run.py search --limit 5         # one stage, optionally limited
   python run.py status                   # counts and spend so far
 
-Stages in order: plan search fetch extract voices cluster review tag rank evidence history matrix coverage export
+Stages in order: plan search fetch extract voices cluster review tag rank evidence history matrix score coverage export workbook
 """
 import argparse
 import os
@@ -14,10 +14,10 @@ import warnings
 warnings.filterwarnings("ignore")
 from dotenv import load_dotenv
 
-from vt import analyze, config, db, export, extract, features, search
+from vt import analyze, config, db, export, extract, features, score, search, workbook
 
 STAGES = ["plan", "search", "fetch", "extract", "voices", "cluster", "review", "tag", "rank", "evidence", "history",
-          "matrix", "coverage", "export"]
+          "matrix", "score", "coverage", "export", "workbook"]
 
 
 def status(con):
@@ -32,6 +32,10 @@ def status(con):
     print(f"  voices       {q('SELECT count(DISTINCT expert_id) FROM statements')}")
     print(f"  statements   {q('SELECT count(*) FROM statements')}   exclusions {q('SELECT count(*) FROM exclusions')}")
     print(f"  predictions  {q('SELECT count(*) FROM predictions')}")
+    # Real progress: Claude responses received (saved even before the article's row is written).
+    for r in con.execute("""SELECT stage, count(*), sum(stop_reason='end_turn'), max(substr(created_at, 12, 8)),
+                            sum(cost_usd) FROM llm_calls GROUP BY stage ORDER BY min(created_at)"""):
+        print(f"  claude {r[0]:<8} {r[2]} ok / {r[1]} calls, last at {r[3]} UTC, ₹{r[4] * config.USD_TO_INR:.1f}")
     usd = db.spent_usd(con)
     print(f"  spend        ${usd:.3f} = ₹{usd * config.USD_TO_INR:.1f} of ₹{config.BUDGET_INR:.0f}")
 
@@ -65,6 +69,10 @@ def main():
             features.history(con)
         elif s == "matrix":
             features.matrix(con)
+        elif s == "score":
+            score.score(con)
+        elif s == "workbook":
+            workbook.build(con, "full run")
         elif s == "cluster":
             analyze.cluster(con)
         elif s == "review":

@@ -118,6 +118,32 @@ GITHUB_DELAY_S = 6.5                             # 10 searches/min without a tok
 REDDIT_DELAY_S = 6.5
 UA_RESEARCH = "VibeTrendsResearch/2.0 (https://github.com/ragamudra/vibe-trends; non-commercial AI forecast study)"
 
+# ---- Composite score (weights approved by the user on 2026-12-25; editable in the sheet's Weights tab) ---
+# Each group is the mean of its features after percentile scaling to 0-1. Missing -> neutral 0.5, flagged.
+SCORE_GROUPS = [
+    # (key, label, weight %, features, description)
+    ("support", "Expert support", 35, ["support_net"], "distinct supporters minus opponents"),
+    ("applied", "Applied maturity and investment", 15,
+     ["applied_maturity_level", "applied_deployments", "applied_investing_companies", "applied_funding_rounds"],
+     "maturity level, deployments, investing companies, funding rounds (ignored when the results were not relevant)"),
+    ("track", "Supporters' track record", 10, ["supporter_pooled_accuracy"],
+     "pooled past accuracy of supporters; unknown counts as neutral"),
+    ("independence", "Source independence", 10, ["independent_sources", "distinct_sites"],
+     "independent articles and distinct sites"),
+    ("research", "Research momentum", 10,
+     ["openalex_papers_current", "openalex_papers_growth", "openalex_citations_top50_current"],
+     "OpenAlex papers, growth and citations"),
+    ("developer", "Developer momentum", 10,
+     ["github_new_repos_current", "github_new_repos_growth", "github_top10_active_last_90d", "github_stars_top10_new_repos"],
+     "GitHub new repositories, growth, recent activity and stars"),
+    ("community", "Community attention", 5,
+     ["hackernews_stories_current", "hackernews_stories_growth", "hackernews_points_top100_current"],
+     "Hacker News stories, growth and points (Reddit blocked)"),
+    ("public", "Public interest", 5, ["wikipedia_pageviews_current", "wikipedia_pageviews_growth"],
+     "Wikipedia pageviews and growth"),
+]
+MATURITY_LEVEL = {"research": 0.0, "prototype": 0.25, "pilot": 0.5, "early_deployment": 0.75, "widespread": 1.0}
+
 TAXONOMY = {
     "C01": "Foundational AI Research",
     "C02": "Model Capabilities",
