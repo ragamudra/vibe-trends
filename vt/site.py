@@ -1,7 +1,8 @@
 """Stage: write site/data.json for the public page (site/index.html reads it).
 
-Only public, attributable material goes out: prediction text, voices' names, short quotes (<= 40 words, as
-extracted), source links, and the evidence numbers. No article text.
+Dimension 1 (expert conviction) leads the page: the top N per category x horizon, each with its scored voices,
+the worked calculation's inputs, an outcome test and a note on what to watch. Only public, attributable material
+goes out: names, short quotes or paraphrases, links and numbers. No article text.
 """
 import json
 from collections import defaultdict
@@ -11,93 +12,68 @@ import pandas as pd
 from . import config, db
 
 SITE = config.ROOT / "site"
-
-
-def _num(v):
-    try:
-        f = float(v)
-        return None if f != f else (int(f) if f.is_integer() else round(f, 4))
-    except (TypeError, ValueError):
-        return None
+TOP_N = 5
 
 
 def build(con):
     SITE.mkdir(exist_ok=True)
-    scores = pd.read_sql("SELECT * FROM scores", con).set_index("prediction_id")
-    feats = pd.read_sql("SELECT * FROM features", con).set_index("prediction_id")
+    conv = pd.read_sql("SELECT * FROM conviction WHERE horizon IN ('Short term', 'Long term')", con)
     tags = defaultdict(lambda: defaultdict(list))
     for r in con.execute("SELECT prediction_id, tag_type, tag_value FROM tags"):
         tags[r[0]][r[1]].append(r[2])
+    conv["cats"] = conv.prediction_id.map(lambda p: tags[p]["category"])
+    conv = conv.sort_values(["d1", "prediction_id"], ascending=[False, True])
 
-    stmts = defaultdict(list)
-    for r in con.execute("""
-        SELECT ps.prediction_id, s.stance, s.stated_probability, s.excerpt, s.paraphrase, s.deadline,
-               COALESCE(v.name, e.name) voice, COALESCE(v.type, e.type) vtype, COALESCE(v.geography, e.geography) geo,
-               a.canonical_url, a.site, a.published_at, sa.category
-        FROM prediction_statements ps JOIN statements s USING (statement_id)
-        JOIN experts e ON e.expert_id = s.expert_id
-        LEFT JOIN experts v ON v.expert_id = s.voice_id
-        JOIN articles a USING (article_id) LEFT JOIN site_authority sa ON sa.site = a.site
-        ORDER BY a.published_at"""):
-        stmts[r["prediction_id"]].append({
-            "voice": r["voice"], "voice_type": r["vtype"], "geo": r["geo"], "stance": r["stance"],
-            "prob": r["stated_probability"] or None, "quote": r["excerpt"] or r["paraphrase"],
-            "url": r["canonical_url"], "site": r["site"], "published": r["published_at"],
-            "source_kind": r["category"]})
+    show = set(conv.groupby("horizon").head(TOP_N * 2).prediction_id)  # the "All categories" view
+    for code in config.TAXONOMY:
+        sub = conv[conv.cats.map(lambda c: code in c)]
+        show |= set(sub.groupby("horizon").head(TOP_N).prediction_id)
 
     votes = defaultdict(list)
-    for r in con.execute("""SELECT v.prediction_id, v.stance, e.name, e.type, e.geography FROM votes v
-                            JOIN experts e USING (expert_id)"""):
-        votes[r[0]].append({"name": r[2], "type": r[3], "geo": r[4], "stance": r[1]})
+    for r in con.execute(f"""
+        SELECT cv.prediction_id, cv.points, cv.basis, cv.weight, e.name voice, e.type vtype, e.geography geo,
+               s.paraphrase, s.excerpt, s.conditions, s.stance, s.stated_probability, a.canonical_url, a.site, a.published_at,
+               sa.category kind
+        FROM conviction_votes cv JOIN statements s USING (statement_id) JOIN experts e ON e.expert_id = cv.voice
+        JOIN articles a USING (article_id) LEFT JOIN site_authority sa ON sa.site = a.site
+        WHERE cv.prediction_id IN ({','.join('?' * len(show))})
+        ORDER BY a.published_at DESC""", list(show)):
+        votes[r["prediction_id"]].append({
+            "voice": r["voice"], "voice_type": r["vtype"], "geo": r["geo"], "points": r["points"], "basis": r["basis"],
+            "weight": r["weight"], "said": r["paraphrase"], "quote": r["excerpt"], "condition": r["conditions"] or None,
+            "url": r["canonical_url"], "site": r["site"], "published": r["published_at"], "source_kind": r["kind"]})
 
-    groups = [{"key": k, "label": lbl, "weight": w, "about": desc} for k, lbl, w, _, desc in config.SCORE_GROUPS]
-    ev_cols = {
-        "papers": "openalex_papers_current", "papers_growth": "openalex_papers_growth",
-        "citations": "openalex_citations_top50_current", "repos": "github_new_repos_current",
-        "repos_growth": "github_new_repos_growth", "stars": "github_stars_top10_new_repos",
-        "hn_stories": "hackernews_stories_current", "hn_growth": "hackernews_stories_growth",
-        "wiki_views": "wikipedia_pageviews_current", "wiki_growth": "wikipedia_pageviews_growth",
-        "deployments": "applied_deployments", "investors": "applied_investing_companies",
-        "funding_rounds": "applied_funding_rounds", "track_record": "supporter_pooled_accuracy",
-        "authority": "source_authority_max",
-    }
+    pinfo = {r["prediction_id"]: r for r in con.execute(
+        f"SELECT * FROM predictions WHERE prediction_id IN ({','.join('?' * len(show))})", list(show))}
     preds = []
-    for pid, s in scores.iterrows():
-        f = feats.loc[pid] if pid in feats.index else pd.Series(dtype=object)
-        vs = votes.get(pid, [])
+    for r in conv[conv.prediction_id.isin(show)].itertuples():
+        p = pinfo[r.prediction_id]
+        vs = votes.get(r.prediction_id, [])
         preds.append({
-            "id": pid, "outcome": s["canonical_outcome"], "horizon": s["horizon"], "deadline": s["deadline"] or "",
-            "rank": int(s["score_rank"]), "score": round(float(s["score"]), 4), "support_rank": _num(s["support_rank"]),
-            "supporters": int(s["supporters"] or 0), "opponents": int(s["opponents"] or 0),
-            "type": (tags[pid]["type"] or [""])[0], "categories": sorted(tags[pid]["category"]),
-            "india": any(v["geo"] == "India" for v in vs),
-            "groups": {g["key"]: _num(s[f"g_{g['key']}"]) for g in groups},
-            "neutral": [x for x in (s["neutral_groups"] or "").split(", ") if x],
-            "maturity": (f.get("applied_maturity") if isinstance(f.get("applied_maturity"), str) else None),
-            "evidence": {k: _num(f.get(c)) for k, c in ev_cols.items()},
-            "voices": vs, "statements": stmts.get(pid, []),
-        })
+            "id": r.prediction_id, "outcome": p["canonical_outcome"], "horizon": r.horizon, "deadline": p["deadline"] or "",
+            "d1": r.d1, "categories": sorted(r.cats), "type": (tags[r.prediction_id]["type"] or [""])[0],
+            "india": any(v["geo"] == "India" for v in vs), "votes": vs,
+            "test": p["resolution_test"] or None, "watch": p["watch"] or None})
 
-    cov = [dict(r) for r in con.execute("SELECT topic, status, best_similarity, prediction_ids FROM coverage")]
-    for c in cov:
-        c["prediction_ids"] = [x for x in (c["prediction_ids"] or "").split(",") if x]
+    used = {v["voice"] for p in preds for v in p["votes"] if v["weight"] != 1.0}
+    tr = []
+    for r in con.execute("""SELECT e.name, a.correct, a.partial, a.incorrect, a.unresolved, a.denominator
+                            FROM accuracy a JOIN experts e USING (expert_id)
+                            WHERE a.basis='pooled_excluding_proxies' AND a.denominator > 0 ORDER BY a.denominator DESC"""):
+        c, pa, i, den = r["correct"], r["partial"], r["incorrect"], r["denominator"]
+        tr.append({"voice": r["name"], "hits": c, "partial": pa, "misses": i, "unresolved": r["unresolved"], "graded": den,
+                   "raw": round((c + .5 * pa) / den, 4), "adjusted": round((c + .5 * pa + 5) / (den + 10), 4),
+                   "weight": round(2 * (c + .5 * pa + 5) / (den + 10), 4), "used": r["name"] in used})
+
     q = lambda sql: con.execute(sql).fetchone()[0]
     meta = {
         "run_id": config.RUN_ID, "from": config.FROM, "through": config.THROUGH, "generated": db.now(),
         "queries": q("SELECT count(*) FROM queries WHERE status='done'"),
         "articles": q("SELECT count(*) FROM articles WHERE extract_status='done'"),
-        "articles_found": q("SELECT count(*) FROM articles"),
         "voices": q("SELECT count(DISTINCT COALESCE(voice_id, expert_id)) FROM statements"),
-        "india_voices": q("""SELECT count(DISTINCT COALESCE(s.voice_id, s.expert_id)) FROM statements s
-                             JOIN experts e ON e.expert_id = COALESCE(s.voice_id, s.expert_id) WHERE e.geography='India'"""),
-        "statements": q("SELECT count(*) FROM statements"), "predictions": len(preds),
-        "model": config.MODEL, "embed_model": config.EMBED_MODEL,
-        "categories": config.TAXONOMY, "groups": groups,
-        "gaps": ["Reddit blocked automated search, so community attention uses Hacker News only",
-                 "X/Twitter was not collected (paid API)",
-                 "Evidence numbers are topic-level keyword counts, not proof about a specific prediction"],
+        "predictions": q("SELECT count(*) FROM predictions"), "top_n": TOP_N,
+        "categories": config.TAXONOMY,
     }
-    (SITE / "data.json").write_text(json.dumps({"meta": meta, "predictions": preds, "coverage": cov},
+    (SITE / "data.json").write_text(json.dumps({"meta": meta, "predictions": preds, "track_records": tr},
                                                ensure_ascii=False, separators=(",", ":")))
-    print(f"site: {len(preds)} predictions -> {SITE / 'data.json'} "
-          f"({(SITE / 'data.json').stat().st_size // 1024} KB)")
+    print(f"site: {len(preds)} predictions shown -> {SITE / 'data.json'} ({(SITE / 'data.json').stat().st_size // 1024} KB)")

@@ -58,10 +58,84 @@ def voices(con, chunk=400):
             for x in ids[1:]:
                 con.execute("UPDATE experts SET merged_into=? WHERE expert_id=?", (ids[0], x))
                 merged += 1
+    merged += _deterministic_aliases(con)
+    _classify_institutions(con)
     con.execute("""UPDATE statements SET voice_id = COALESCE(
                      (SELECT merged_into FROM experts e WHERE e.expert_id = statements.expert_id), expert_id)""")
     con.commit()
     print(f"{len(experts)} speaker names -> {len(experts) - merged} distinct voices")
+
+
+def _root(con, eid):
+    seen = set()
+    while True:
+        r = con.execute("SELECT merged_into FROM experts WHERE expert_id=?", (eid,)).fetchone()
+        if not r or not r[0] or r[0] in seen:
+            return eid
+        seen.add(eid)
+        eid = r[0]
+
+
+def _deterministic_aliases(con):
+    """Merges Haiku can miss: equal names after normalising, same surname with a short first name
+    (Matt / Matthew Oostveen), and the configured alias list."""
+    strip = lambda n: re.sub(r"\b(the|inc|ltd|research|report|group|labs?)\b", "", re.sub(r"[^a-z0-9 ]", " ", n.lower())).split()
+    ex = con.execute("SELECT expert_id, name, type FROM experts ORDER BY expert_id").fetchall()
+    by_key, n = {}, 0
+
+    def merge(a, b):
+        nonlocal n
+        ra, rb = _root(con, a), _root(con, b)
+        if ra != rb:
+            con.execute("UPDATE experts SET merged_into=? WHERE expert_id=?", (ra, rb))
+            n += 1
+    for e in ex:
+        key = " ".join(strip(e["name"]))
+        if key and key in by_key:
+            merge(by_key[key], e["expert_id"])
+        by_key.setdefault(key, e["expert_id"])
+    people = [(e["expert_id"], strip(e["name"])) for e in ex if e["type"] == "individual"]
+    by_last = {}
+    for eid, parts in people:
+        if len(parts) >= 2:
+            by_last.setdefault(parts[-1], []).append((eid, parts[0]))
+    for group in by_last.values():
+        for i, (a, fa) in enumerate(group):
+            for b, fb in group[i + 1:]:
+                if len(fa) >= 3 and len(fb) >= 3 and (fa.startswith(fb) or fb.startswith(fa)):
+                    merge(a, b)
+    names = {e["name"].lower(): e["expert_id"] for e in ex}
+    for alias, target in config.VOICE_ALIASES.items():
+        if alias.lower() in names and target.lower() in names:
+            merge(names[target.lower()], names[alias.lower()])
+    # flatten chains so merged_into always points at the root
+    for e in ex:
+        r = _root(con, e["expert_id"])
+        if r != e["expert_id"]:
+            con.execute("UPDATE experts SET merged_into=? WHERE expert_id=?", (r, e["expert_id"]))
+    return n
+
+
+KIND_SCHEMA = llm.obj({"items": {"type": "array", "items": llm.obj({
+    "expert_id": {"type": "string"},
+    "kind": {"type": "string", "enum": ["media_outlet", "company", "research_body", "analyst_firm", "government", "other"]},
+})}})
+
+
+def _classify_institutions(con, batch=80):
+    todo = con.execute("SELECT expert_id, name, affiliation FROM experts WHERE type='institution' AND kind IS NULL").fetchall()
+    for i in range(0, len(todo), batch):
+        part = todo[i:i + batch]
+        rows = "\n".join(f"- {e['expert_id']}: {e['name']} ({e['affiliation'] or '-'})" for e in part)
+        data, _ = llm.call_json(con, "voicekind", part[0]["expert_id"],
+                                "Classify each organisation: media_outlet (news site, magazine, newsletter or blog that "
+                                "reports on others), company, research_body (university, lab, think tank), analyst_firm, "
+                                "government, or other.\n\n" + rows, KIND_SCHEMA)
+        valid = {e["expert_id"] for e in part}
+        for it in (data or {}).get("items", []):
+            if it["expert_id"] in valid:
+                con.execute("UPDATE experts SET kind=? WHERE expert_id=?", (it["kind"], it["expert_id"]))
+    con.commit()
 
 
 # ---- Clustering ------------------------------------------------------------------------------------

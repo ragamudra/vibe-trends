@@ -112,6 +112,12 @@ EXPERTS = {
 # ---- Evidence features (stored beside the ranking; no weights until approved) ------------------------
 CURRENT_PERIOD = ("2025-12-25", "2026-12-24")   # 12 months to the cutoff
 PRIOR_PERIOD = ("2024-12-25", "2025-12-24")     # the 12 months before, for growth
+# Same organisation under different names (applied after the automatic alias merge)
+VOICE_ALIASES = {"Air Street Capital": "State of AI Report", "Nathan Benaich": "State of AI Report",
+                 "AI 2027 project": "AI Futures Project"}
+CONVICTION_EXCLUDE_SOURCES = ["aggregator_or_content_farm"]   # relevant expertise is an inclusion criterion
+DEDUPE_TOP_N = 40                                # merge pass over the top N per category x horizon
+EVIDENCE_TOP_N = 15                              # evidence only for the top N by conviction per category x horizon
 APPLIED_MAX_RESULTS = 5                          # Tavily results per prediction for deployments/funding
 HISTORY_MAX_VOICES = 40                          # voices checked for past forecast accuracy
 GITHUB_DELAY_S = 6.5                             # 10 searches/min without a token; set GITHUB_TOKEN for 30/min

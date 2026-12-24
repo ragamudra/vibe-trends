@@ -77,7 +77,7 @@ def connect():
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(SCHEMA)
     for table, col in (("experts", "merged_into TEXT"), ("statements", "voice_id TEXT"),
-                       ("predictions", "wikipedia_article TEXT")):
+                       ("predictions", "wikipedia_article TEXT"), ("predictions", "watch TEXT"), ("experts", "kind TEXT")):
         if col.split()[0] not in [r[1] for r in con.execute(f"PRAGMA table_info({table})")]:
             con.execute(f"ALTER TABLE {table} ADD COLUMN {col}")
     return con

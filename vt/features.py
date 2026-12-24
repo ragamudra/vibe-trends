@@ -304,7 +304,11 @@ def history(con):
 # ---- Orchestration -------------------------------------------------------------------------------
 def evidence(con):
     con.execute("DELETE FROM feature_evidence")
-    preds = con.execute("SELECT * FROM predictions WHERE evidence_query IS NOT NULL ORDER BY prediction_id").fetchall()
+    scoped = con.execute("SELECT name FROM sqlite_master WHERE name='evidence_scope'").fetchone()
+    preds = con.execute("SELECT * FROM predictions WHERE evidence_query IS NOT NULL"
+                        + (" AND prediction_id IN (SELECT prediction_id FROM evidence_scope)" if scoped else "")
+                        + " ORDER BY prediction_id").fetchall()
+    print(f"  evidence for {len(preds)} predictions", flush=True)
     jobs = {
         "openalex": lambda p: openalex(con, p["prediction_id"], p["evidence_query"]),
         "github": lambda p: github(con, p["prediction_id"], p["evidence_query"]),
