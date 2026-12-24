@@ -28,7 +28,7 @@ class BudgetExceeded(Exception):
 def client():
     global _client
     if _client is None:
-        _client = anthropic.Anthropic(max_retries=4)
+        _client = anthropic.Anthropic(max_retries=3, timeout=120.0)  # a hung call must not block the run
     return _client
 
 

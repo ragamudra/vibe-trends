@@ -1,6 +1,6 @@
 """Stage: extract testable forecasts from each article (Claude Haiku), resolve speakers to expert IDs."""
 import re
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from . import config, db, llm
 
@@ -111,12 +111,15 @@ def extract(con, limit=None):
 
     done = 0
     with ThreadPoolExecutor(config.LLM_WORKERS) as ex:
-        futures = [(a, ex.submit(run, a)) for a in todo]
-        for a, fut in futures:
+        futures = {ex.submit(run, a): a for a in todo}
+        for fut in as_completed(futures):  # store each article as soon as its reply arrives
+            a = futures[fut]
             try:
                 data, note = fut.result()
             except llm.BudgetExceeded as e:
                 print("STOP:", e)
+                for f in futures:
+                    f.cancel()
                 break
             except Exception as e:
                 con.execute("UPDATE articles SET extract_status='failed', extract_note=? WHERE article_id=?",
@@ -151,7 +154,9 @@ def _store(con, a, data):
                        (aid, p["speaker"], p["outcome"])).fetchone():
             continue
         sid = db.next_id(con, "statements", "statement_id", "S", 5)
-        con.execute("""INSERT INTO statements VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        con.execute("""INSERT INTO statements (statement_id, article_id, expert_id, speaker_raw, paraphrase, excerpt,
+                       outcome, scope, conditions, deadline, deadline_basis, stance, stated_probability,
+                       probability_scope, locator) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (sid, aid, eid, p["speaker"], p["paraphrase"], p["excerpt"], p["outcome"], p["scope"],
                      p["conditions"], p["deadline"], p["deadline_basis"], p["stance"], p["stated_probability"],
                      p["probability_scope"], p["locator"]))
