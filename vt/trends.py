@@ -520,3 +520,52 @@ def trend_detach(con, batch=8):
                 moved += 1
         con.commit()
     print(f"trend_detach: {len(multi)} multi-line trends checked; {moved} off-topic lines now stand alone")
+
+
+OPPOSITE_PROMPT = """Each block is one trend: a headline prediction and other lines grouped with it. For each trend, list the
+IDs of lines that predict the OPPOSITE of the headline or an outcome that contradicts it (e.g. headline "the US keeps
+its lead over China" and line "China becomes the leader"; headline "AI agents go mainstream" and line "agent
+projects mostly fail"). Lines that agree, add detail or give different timing are NOT opposite. When unsure, do not
+list. Put the IDs in off_topic_line_ids.
+
+{blocks}"""
+
+
+def trend_opposites(con, batch=8):
+    """Lines that predict the opposite of their trend's headline move out together into one new trend, so their
+    voices back the opposite prediction instead of being counted as support for the headline."""
+    t = pd.read_sql("SELECT trend_id, cluster_id, prediction, statements FROM trends WHERE scope='in'", con)
+    t = t.sort_values(["cluster_id", "statements", "trend_id"], ascending=[True, False, True])
+    multi = [g for _, g in t.groupby("cluster_id") if len(g) > 1]
+    nxt = int(con.execute("SELECT max(CAST(substr(cluster_id, 2) AS INTEGER)) FROM trend_clusters").fetchone()[0]) + 1
+    con.execute("CREATE TABLE IF NOT EXISTS trend_splits (trend_id TEXT PRIMARY KEY, from_cluster TEXT, to_cluster TEXT, reason TEXT)")
+    moved = 0
+    for i in range(0, len(multi), batch):
+        part = multi[i:i + batch]
+        blocks = "\n\n".join(f"Trend {g.cluster_id.iloc[0]}\nHEADLINE {g.trend_id.iloc[0]}: {g.prediction.iloc[0]}\n"
+                             + "\n".join(f"- {r.trend_id}: {r.prediction}" for r in g.iloc[1:].itertuples()) for g in part)
+        data = None
+        for attempt in range(3):
+            try:
+                data, _ = llm.call_json(con, "trend_opposites", part[0].cluster_id.iloc[0],
+                                        OPPOSITE_PROMPT.format(blocks=blocks), DETACH_SCHEMA, timeout=90)
+                break
+            except llm.BudgetExceeded:
+                raise
+            except Exception as e:
+                print(f"  retry {attempt + 1}: {type(e).__name__}", flush=True)
+        valid = {g.cluster_id.iloc[0]: set(g.trend_id.iloc[1:]) for g in part}
+        for c in (data or {}).get("clusters", []):
+            ids = [x for x in c["off_topic_line_ids"] if x in valid.get(c["cluster_id"], set())]
+            if not ids:
+                continue
+            new = f"K{nxt:04d}"
+            nxt += 1
+            for tid in ids:
+                con.execute("""UPDATE trend_clusters SET cluster_id=? WHERE statement_id IN
+                               (SELECT statement_id FROM trend_votes_raw WHERE trend_id=?)""", (new, tid))
+                con.execute("UPDATE trends SET cluster_id=? WHERE trend_id=?", (new, tid))
+                con.execute("INSERT OR REPLACE INTO trend_splits VALUES (?,?,?,?)", (tid, c["cluster_id"], new, "opposite of headline"))
+                moved += 1
+        con.commit()
+    print(f"trend_opposites: {len(multi)} multi-line trends checked; {moved} opposite lines moved into their own trends")

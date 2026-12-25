@@ -21,8 +21,8 @@ The flow has five steps:
 | Articles read (content farms, duplicates and out-of-window pages skipped) | 1,392 |
 | In-scope views on where AI is heading | 5,477 |
 | Distinct voices (people and organisations) | 962 |
-| Trends (clusters of similar views) | 1,245 |
-| Technology trends | 479 |
+| Trends (clusters of similar views) | 1,248 |
+| Technology trends | 481 |
 
 ## 1. Collect
 
@@ -86,10 +86,13 @@ analyst speaking for their firm counts as the firm.
 3. Judges every view against that line: supports, opposes, or says nothing about it.
 4. Tags scope (in or out), categories (9) and 2–4 plain search keywords.
 
-**Cleaning the clusters.** Three passes:
+**Cleaning the clusters.** Four passes:
 - Lines that sit in a cluster but are about something else (a different subject, capability or shift) are
   detached and stand as their own trends. Haiku judges this, because embedding similarity alone cannot tell
   "AI automates AI research" apart from "India meets its national AI goals".
+- Lines that predict the opposite of their trend's headline ("China becomes the leader" inside "the US keeps
+  its lead over China") move out into their own trend, so their voices back the opposite prediction instead of
+  counting as support for the headline. Haiku judges this.
 - Lines with the same year and near-identical meaning are merged.
 - Whole clusters whose headlines make the same general prediction are merged, whatever their years ("AI speeds up
   its own research by 2027" and "AI fully automates AI research by 2028").
@@ -193,5 +196,5 @@ are tallied.
 
 ## Cost and tools
 
-About ₹695 of Claude Haiku calls, plus Tavily search, OpenAlex, GitHub, Hacker News and Wikimedia APIs.
+About ₹696 of Claude Haiku calls, plus Tavily search, OpenAlex, GitHub, Hacker News and Wikimedia APIs.
 Python, SQLite, sentence-transformers and scikit-learn. Code: https://github.com/ragamudra/vibe-trends
