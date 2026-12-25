@@ -1,0 +1,265 @@
+<title>Vibe Trends Method</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: same visual family as the Vibe Trends page. Dark header band, then four figures, each a diagram of one
+   mechanism with a one-sentence caption. Diagrams scroll sideways inside their own box on phones. */
+:root {
+  --band: #103730; --band-ink: #f7f7ec; --band-muted: #cfe5da; --band-line: #2f5a4f;
+  --paper: #faf9f3; --card: #fffefa; --ink: #142824; --head: #103730; --muted: #4d665f; --line: #c9d4ca;
+  --accent: #2f7466; --soft: #e2f2e7; --warm: #f9ead9; --clay: #a24a22; --gold: #b7791f;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --band: #0b2420; --band-ink: #eef3ec; --band-muted: #a9c7ba; --band-line: #2a463e;
+  --paper: #111a18; --card: #16221f; --ink: #e3ebe7; --head: #cfe7dc; --muted: #9ab0a8; --line: #33453f;
+  --accent: #6fb5a3; --soft: #183630; --warm: #3a2a1d; --clay: #e7a37e; --gold: #e3b25f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --band: #0b2420; --band-ink: #eef3ec; --band-muted: #a9c7ba; --band-line: #2a463e;
+  --paper: #111a18; --card: #16221f; --ink: #e3ebe7; --head: #cfe7dc; --muted: #9ab0a8; --line: #33453f;
+  --accent: #6fb5a3; --soft: #183630; --warm: #3a2a1d; --clay: #e7a37e; --gold: #e3b25f; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { color: var(--ink); background: var(--paper); font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--band) }
+h1, h2, p { margin: 0 }
+.wrap { max-width: 1060px; margin: auto; padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)) }
+header { color: var(--band-ink); background: var(--band); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px) }
+.eyebrow { font: 650 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--band-muted); border-bottom: 1px solid var(--band-line); padding-block: 20px }
+h1 { font: normal clamp(32px, 5.4vw, 56px)/1.05 var(--serif); letter-spacing: -.03em; text-wrap: balance; padding-block: 30px 14px }
+.lede { max-width: 720px; font-size: 17px; color: var(--band-muted); padding-bottom: 34px }
+main { padding-block: 10px 56px }
+section { margin: 40px 0 }
+.micro { font: 650 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+h2 { font: normal clamp(24px, 3.6vw, 34px)/1.15 var(--serif); letter-spacing: -.02em; color: var(--head); margin: 6px 0 10px; text-wrap: balance }
+.deck { max-width: 760px; color: var(--muted) }
+figure { margin: 18px 0 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 14px }
+.scroll { overflow-x: auto }
+.scroll svg { min-width: 760px }
+svg { display: block; width: 100%; height: auto; color: var(--ink); font-family: var(--sans) }
+figcaption { margin-top: 12px; font-size: 14px; color: var(--muted); max-width: 820px }
+.foot { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px }
+a { color: var(--accent) }
+@media (max-width: 760px) {
+  .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+  figure { padding: 12px }
+}
+</style>
+
+<header><div class="wrap">
+  <div class="eyebrow">Vibe Trends · Method · December 2026</div>
+  <h1>How everyone's AI predictions become a ranked list of trends</h1>
+  <p class="lede">Five steps from web searches to the page, with the real counts from this edition. People checked the work twice before anything was scored.</p>
+</div></header>
+
+<main class="wrap">
+
+<section>
+  <div class="micro">Figure 1</div>
+  <h2>The five steps</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 330" role="img" aria-label="Pipeline: 179 searches find 1,915 articles; 1,392 are read into 5,477 in-scope views; views are clustered into 1,245 trends; every trend is scored on 17 features; 116 trends are shown. People checked the reading and the clusters.">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      </defs>
+      <!-- people checkpoints -->
+      <g fill="var(--gold)" stroke="none">
+        <circle cx="291" cy="44" r="7"/><circle cx="487" cy="44" r="7"/>
+      </g>
+      <g font-size="12" fill="var(--gold)" text-anchor="middle" font-weight="600">
+        <text x="291" y="26">people check</text><text x="487" y="26">people check</text>
+      </g>
+      <g stroke="var(--gold)" stroke-dasharray="3 3" stroke-width="1.4"><line x1="291" y1="51" x2="291" y2="80"/><line x1="487" y1="51" x2="487" y2="80"/></g>
+
+      <!-- stage boxes -->
+      <g fill="none" stroke="currentColor" stroke-width="1.4">
+        <rect x="20" y="80" width="150" height="128" rx="8"/>
+        <rect x="216" y="80" width="150" height="128" rx="8"/>
+        <rect x="412" y="80" width="150" height="128" rx="8"/>
+        <rect x="608" y="80" width="150" height="128" rx="8"/>
+        <rect x="804" y="80" width="176" height="128" rx="8" stroke="var(--accent)" stroke-width="2"/>
+      </g>
+      <g font-size="11" fill="var(--muted)" font-family="var(--mono)" letter-spacing="1">
+        <text x="34" y="100">1 COLLECT</text><text x="230" y="100">2 READ</text><text x="426" y="100">3 CLUSTER</text><text x="622" y="100">4 SCORE</text><text x="818" y="100">5 EXTRACT</text>
+      </g>
+      <g font-size="15" font-weight="700" fill="currentColor">
+        <text x="34" y="126">179 searches</text><text x="230" y="126">1,392 read</text><text x="426" y="126">1,245 trends</text><text x="622" y="126">17 features</text><text x="818" y="126">116 shown</text>
+      </g>
+      <g font-size="12" fill="currentColor">
+        <text x="34" y="150">40 broad</text><text x="34" y="168">80 named voices</text><text x="34" y="186">59 tech-shift</text>
+        <text x="230" y="150">5,477 views kept</text><text x="230" y="168">who · what · when</text><text x="230" y="186">962 voices</text>
+        <text x="426" y="150">tree cut at 0.45</text><text x="426" y="168">re-cut 0.35 if &gt; 40</text><text x="426" y="186">1 line + 1 year</text>
+        <text x="622" y="150">per prediction</text><text x="622" y="168">combined per trend</text><text x="622" y="186">weights → 0–100</text>
+        <text x="818" y="150">85 technology</text><text x="818" y="168">ranked per horizon</text><text x="818" y="186">full list in dataset</text>
+      </g>
+
+      <!-- arrows with what flows -->
+      <g stroke="currentColor" stroke-width="1.4" marker-end="url(#a1)">
+        <line x1="170" y1="144" x2="214" y2="144"/><line x1="366" y1="144" x2="410" y2="144"/>
+        <line x1="562" y1="144" x2="606" y2="144"/><line x1="758" y1="144" x2="802" y2="144"/>
+      </g>
+      <g font-size="11" fill="var(--muted)" text-anchor="middle">
+        <text x="193" y="68">1,915</text><text x="193" y="80">articles</text>
+        <text x="389" y="68">5,477</text><text x="389" y="80">views</text>
+        <text x="585" y="68">1,245</text><text x="585" y="80">trends</text>
+        <text x="781" y="68">ranked</text><text x="781" y="80">list</text>
+      </g>
+
+      <!-- what is set aside at each step -->
+      <g stroke="var(--clay)" stroke-width="1.2" stroke-dasharray="4 3">
+        <line x1="95" y1="208" x2="95" y2="238"/><line x1="291" y1="208" x2="291" y2="238"/>
+        <line x1="487" y1="208" x2="487" y2="238"/><line x1="683" y1="208" x2="683" y2="238"/><line x1="892" y1="208" x2="892" y2="238"/>
+      </g>
+      <g font-size="11" fill="var(--clay)" font-family="var(--mono)" letter-spacing="1">
+        <text x="20" y="256">SET ASIDE</text>
+      </g>
+      <g font-size="12" fill="currentColor">
+        <text x="20" y="276">duplicate pages</text><text x="20" y="292">(same text)</text>
+        <text x="216" y="276">411 content-farm pages</text><text x="216" y="292">vague, company targets,</text><text x="216" y="308">advice, out of scope</text>
+        <text x="412" y="276">350 off-topic lines</text><text x="412" y="292">detached; 173 duplicate</text><text x="412" y="308">trends, 33 lines merged</text>
+        <text x="608" y="276">missing feature</text><text x="608" y="292">counts as neutral</text>
+        <text x="804" y="276">deadline before 2027,</text><text x="804" y="292">or no named voice</text><text x="804" y="308">(kept in the dataset)</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Each step passes a smaller, cleaner set to the next. Gold marks where people reviewed samples before the run continued. Nothing set aside is deleted: it stays in the dataset with its reason.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="micro">Figure 2</div>
+  <h2>One year per trend</h2>
+  <p class="deck">Voices give different years for the same outcome. Someone who says "by 2027" also agrees with "by 2029", so each view counts for its own year and every year after it.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 900 300" role="img" aria-label="Four voices give 2027, 2028, 2029 and 2029. Agreement grows from 1 of 4 in 2027 to 2 of 4 in 2028 to 4 of 4 in 2029, so the trend line says 2029.">
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+      </defs>
+      <!-- year columns -->
+      <g stroke="var(--line)" stroke-width="1"><line x1="260" y1="30" x2="260" y2="250"/><line x1="440" y1="30" x2="440" y2="250"/><line x1="620" y1="30" x2="620" y2="250"/><line x1="800" y1="30" x2="800" y2="250"/></g>
+      <rect x="590" y="18" width="60" height="244" rx="6" fill="var(--soft)"/>
+      <g font-size="13" font-weight="700" fill="currentColor" text-anchor="middle"><text x="260" y="24">2027</text><text x="440" y="24">2028</text><text x="620" y="24">2029</text><text x="800" y="24">2030</text></g>
+      <!-- voices -->
+      <g font-size="13" fill="currentColor">
+        <text x="20" y="66">Voice A · "by 2027"</text><text x="20" y="106">Voice B · "by 2028"</text>
+        <text x="20" y="146">Voice C · "by 2029"</text><text x="20" y="186">Voice D · "by 2029"</text>
+      </g>
+      <g stroke="var(--accent)" stroke-width="3" marker-end="url(#a2)">
+        <line x1="260" y1="62" x2="840" y2="62"/><line x1="440" y1="102" x2="840" y2="102"/>
+        <line x1="620" y1="142" x2="840" y2="142"/><line x1="620" y1="182" x2="840" y2="182"/>
+      </g>
+      <g fill="var(--accent)"><circle cx="260" cy="62" r="6"/><circle cx="440" cy="102" r="6"/><circle cx="620" cy="142" r="6"/><circle cx="620" cy="182" r="6"/></g>
+      <!-- tally -->
+      <line x1="20" y1="212" x2="860" y2="212" stroke="currentColor" stroke-width="1"/>
+      <text x="20" y="240" font-size="13" fill="var(--muted)">voices agreeing</text>
+      <g font-size="15" text-anchor="middle" fill="currentColor"><text x="260" y="240">1 of 4</text><text x="440" y="240">2 of 4</text><text x="620" y="240" font-weight="700">4 of 4</text><text x="800" y="240">4 of 4</text></g>
+      <text x="620" y="284" font-size="13" text-anchor="middle" fill="var(--accent)" font-weight="700">trend line says 2029</text>
+    </svg>
+    </div>
+    <figcaption>The line takes the earliest year that most voices agree with. Half is not most, so 2028 (2 of 4) loses to 2029 (4 of 4). If most had said 2027, the line would say 2027.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="micro">Figure 3</div>
+  <h2>Scoring without double counting</h2>
+  <p class="deck">A trend can hold several predictions that say the same thing in different words. Every feature is computed per prediction, then combined so the same voice, article or repository is never counted twice.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 400" role="img" aria-label="Two predictions in one trend share voices and evidence. Voices and links are counted once across the trend (4 voices, not 5; 3 deployments, not 4). Growth is averaged (+50%). The combined features are weighted into one score.">
+      <defs>
+        <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      </defs>
+      <!-- trend container -->
+      <rect x="20" y="20" width="330" height="360" rx="10" fill="none" stroke="currentColor" stroke-dasharray="5 4"/>
+      <text x="36" y="44" font-size="11" fill="var(--muted)" font-family="var(--mono)" letter-spacing="1">ONE TREND (CLUSTER)</text>
+      <rect x="36" y="58" width="298" height="146" rx="8" fill="var(--card)" stroke="currentColor"/>
+      <rect x="36" y="220" width="298" height="146" rx="8" fill="var(--card)" stroke="currentColor"/>
+      <g font-size="13" font-weight="700" fill="currentColor"><text x="50" y="82">Prediction 1</text><text x="50" y="244">Prediction 2</text></g>
+      <g font-size="12" fill="currentColor">
+        <text x="50" y="106">voices: Ana, Ben, Chen</text><text x="50" y="128">papers growth: +40%</text><text x="50" y="150">deployments: site X, site Y</text><text x="50" y="172" fill="var(--muted)">… 17 features in all</text>
+        <text x="50" y="268">voices: Ben, Dev</text><text x="50" y="290">papers growth: +60%</text><text x="50" y="312">deployments: site Y, site Z</text><text x="50" y="334" fill="var(--muted)">… 17 features in all</text>
+      </g>
+      <!-- combine arrows -->
+      <g stroke="currentColor" stroke-width="1.4" marker-end="url(#a3)">
+        <line x1="350" y1="110" x2="500" y2="110"/><line x1="350" y1="200" x2="500" y2="200"/><line x1="350" y1="290" x2="500" y2="290"/>
+      </g>
+      <g font-size="12" fill="var(--muted)" text-anchor="middle">
+        <text x="425" y="100">distinct</text><text x="425" y="190">average</text><text x="425" y="280">distinct links</text>
+      </g>
+      <!-- combined values -->
+      <g fill="var(--card)" stroke="var(--accent)" stroke-width="1.6"><rect x="504" y="84" width="180" height="52" rx="8"/><rect x="504" y="174" width="180" height="52" rx="8"/><rect x="504" y="264" width="180" height="52" rx="8"/></g>
+      <g font-size="13" fill="currentColor">
+        <text x="518" y="106" font-weight="700">4 voices</text><text x="518" y="124" fill="var(--muted)" font-size="12">not 5: Ben once</text>
+        <text x="518" y="196" font-weight="700">papers +50%</text><text x="518" y="214" fill="var(--muted)" font-size="12">mean of +40, +60</text>
+        <text x="518" y="286" font-weight="700">3 deployments</text><text x="518" y="304" fill="var(--muted)" font-size="12">not 4: site Y once</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.4" marker-end="url(#a3)"><line x1="684" y1="200" x2="732" y2="200"/></g>
+      <!-- weights -->
+      <text x="740" y="44" font-size="11" fill="var(--muted)" font-family="var(--mono)" letter-spacing="1">WEIGHTS</text>
+      <g font-size="12" fill="currentColor">
+        <text x="740" y="74">Voices for − against</text><text x="740" y="106">Real-world movement</text><text x="740" y="138">Track record</text><text x="740" y="170">Independent sources</text>
+        <text x="740" y="202">Research growth</text><text x="740" y="234">Developer growth</text><text x="740" y="266">Tech community growth</text><text x="740" y="298">Public interest growth</text>
+      </g>
+      <g fill="var(--accent)">
+        <rect x="740" y="80" width="210" height="6" rx="3"/><rect x="740" y="112" width="90" height="6" rx="3"/><rect x="740" y="144" width="60" height="6" rx="3"/><rect x="740" y="176" width="60" height="6" rx="3"/>
+        <rect x="740" y="208" width="60" height="6" rx="3"/><rect x="740" y="240" width="60" height="6" rx="3"/><rect x="740" y="272" width="30" height="6" rx="3"/><rect x="740" y="304" width="30" height="6" rx="3"/>
+      </g>
+      <g font-size="12" font-weight="700" fill="currentColor" text-anchor="end">
+        <text x="980" y="74">35%</text><text x="980" y="106">15%</text><text x="980" y="138">10%</text><text x="980" y="170">10%</text><text x="980" y="202">10%</text><text x="980" y="234">10%</text><text x="980" y="266">5%</text><text x="980" y="298">5%</text>
+      </g>
+      <line x1="740" y1="322" x2="980" y2="322" stroke="currentColor"/>
+      <text x="740" y="348" font-size="13" font-weight="700" fill="var(--accent)">one score, 0–100</text>
+      <text x="740" y="368" font-size="12" fill="var(--muted)">each group scaled 0–1; missing = 0.5</text>
+    </svg>
+    </div>
+    <figcaption>Counts (voices, articles, sites, deployments, funding) are taken as distinct items across the trend. Rates (growth, real-world direction, maturity) are averaged. The combined features then go through one set of weights.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="micro">Figure 4</div>
+  <h2>Cleaning the clusters</h2>
+  <p class="deck">Grouping by meaning gets most things right but needs two corrections, both judged by Haiku because text similarity alone cannot tell them apart.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 250" role="img" aria-label="Left: an off-topic line is detached from a trend and becomes its own trend. Right: two trends making the same prediction in different years are merged into one.">
+      <defs>
+        <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      </defs>
+      <text x="20" y="24" font-size="11" fill="var(--muted)" font-family="var(--mono)" letter-spacing="1">DETACH OFF-TOPIC LINES (350)</text>
+      <rect x="20" y="40" width="300" height="160" rx="8" fill="none" stroke="currentColor"/>
+      <g font-size="12" fill="currentColor">
+        <text x="34" y="66" font-weight="700">AI fully automates AI research</text>
+        <text x="34" y="92">AI builds the next AI generation</text>
+        <text x="34" y="118">Automated AI researcher by 2028</text>
+        <text x="34" y="160" fill="var(--clay)">AI moves into the physical world</text>
+      </g>
+      <line x1="320" y1="156" x2="380" y2="156" stroke="var(--clay)" stroke-width="1.6" marker-end="url(#a4)"/>
+      <rect x="384" y="132" width="110" height="48" rx="8" fill="none" stroke="var(--clay)"/>
+      <g font-size="12" fill="var(--clay)"><text x="396" y="152">own trend:</text><text x="396" y="170">physical AI</text></g>
+
+      <line x1="530" y1="30" x2="530" y2="220" stroke="var(--line)"/>
+
+      <text x="560" y="24" font-size="11" fill="var(--muted)" font-family="var(--mono)" letter-spacing="1">MERGE SAME PREDICTION (173)</text>
+      <rect x="560" y="44" width="220" height="56" rx="8" fill="none" stroke="currentColor"/>
+      <rect x="560" y="134" width="220" height="56" rx="8" fill="none" stroke="currentColor"/>
+      <g font-size="12" fill="currentColor">
+        <text x="572" y="66" font-weight="700">Automates AI research</text><text x="572" y="86" fill="var(--muted)">2028 · 31 voices</text>
+        <text x="572" y="156" font-weight="700">Speeds up its own R&amp;D</text><text x="572" y="176" fill="var(--muted)">2027 · 31 voices</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.4" marker-end="url(#a4)"><polyline points="780,72 820,72 820,110 852,110" fill="none"/><polyline points="780,162 820,162 820,124 852,124" fill="none"/></g>
+      <rect x="856" y="90" width="130" height="56" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
+      <g font-size="12" fill="currentColor"><text x="868" y="112" font-weight="700">One trend</text><text x="868" y="132" fill="var(--muted)">35 distinct voices</text></g>
+      <text x="560" y="222" font-size="12" fill="var(--muted)">same general prediction; years may differ</text>
+    </svg>
+    </div>
+    <figcaption>Detaching keeps a trend's voices and evidence on its own topic. Merging stops one prediction from appearing twice and splitting its support. The merged trend keeps the larger side's headline and year.</figcaption>
+  </figure>
+</section>
+
+<p class="foot">Full write-up: <a href="https://github.com/ragamudra/vibe-trends/blob/main/docs/ALGORITHM.md" target="_blank" rel="noopener">docs/ALGORITHM.md</a>. Names in figure 3 are placeholders; every other number is from the December 2026 run.</p>
+</main>
