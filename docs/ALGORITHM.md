@@ -130,8 +130,11 @@ combined across the lines in the trend in a way that never counts the same thing
   beats a topic that has always been big.
 - **How topic signals are counted.** The line's keywords are searched in each engine for each year. Each
   returned title is compared by meaning with the prediction (cosine similarity ≥ 0.35), and only matches count.
-  The matched share of fetched items, times the engine's total, estimates the count. Growth needs at least 3
-  matches. Fetch sizes: up to 200 papers, 1,000 stories and 100 repositories per year.
+  The matched share of fetched items, times the engine's total, estimates the count. Fetch sizes: up to 200
+  papers, 1,000 stories and 100 repositories per year.
+- **Growth needs a real base.** Growth counts only when last year already had at least 20 papers, repositories or
+  stories, or 10,000 Wikipedia views, and at least 3 matched items. A topic going from 3 repositories to 180 is
+  marked as a *new topic*, not as +5,900% growth, and that feature counts as neutral.
 - **Real world (14–17).** One web search per prediction (its keywords plus "2026", top 5 pages from 2026). Haiku
   records only what the pages state, each item with its link. Opinions and forecasts in the pages do not count as
   facts.
@@ -166,12 +169,14 @@ are tallied.
 ## 5. Extract
 
 - **Ordering:** trends are ranked by score within each horizon: 2027, 2028–2030, after 2030, and no date.
+- **Page rules:** a trend appears on the page only if its deadline is 2027 or later and at least one named voice
+  backs or opposes it. Everything else stays in the dataset.
 - **Page:** shows the top technology trends per horizon and per category, then a short business and society
   section.
 - **Labels:** each trend is Strong, Moderate or Early signal (top 15%, next 35%, the rest), or Contested when at
   least 30% of its voices say no.
-- **Detail:** opening a trend shows its voices with quotes and links, its related predictions, why that year, and
-  the evidence in plain words.
+- **Detail:** opening a trend shows its voices (each listed once) with links, its related predictions, why that
+  year, and the evidence in plain words ("up 2.5×", "more than 10× last year's level", "new topic").
 
 ## Limits
 
@@ -182,6 +187,8 @@ are tallied.
   the lens.
 - Real-world evidence and GitHub activity cover only the most-voiced predictions (see Coverage), which favours
   popular predictions in this edition.
+- News searches tend to surface supportive coverage, so real-world direction leans towards "moving toward it".
+- Research coverage is thin: the meaning filter on paper titles is strict.
 - The score ranks agreement and momentum. It is not a probability.
 
 ## Cost and tools

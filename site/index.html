@@ -155,7 +155,7 @@ summary:hover { background: var(--calc) }
     <div class="steps" id="steps"></div>
     <h3 class="h3serif">What moves a prediction up the list</h3>
     <div class="weights" id="weights"></div>
-    <div class="note"><strong>Limits.</strong> The sources are what our searches found between 1 October and 24 December 2026, mostly in English. Voices often repeat each other. A prediction from one voice can rank well if the evidence behind it is strong. Unnamed sources and views beyond 2030 count half. Content farms were not read, and market-size, stock-market and data-centre forecasts were set aside as out of scope. Real-world evidence and GitHub activity were gathered only for the most-voiced predictions; elsewhere those signals count as neutral, which favours widely voiced predictions in this edition.</div>
+    <div class="note"><strong>Limits.</strong> The sources are what our searches found between 1 October and 24 December 2026, mostly in English. Voices often repeat each other. A prediction from one voice can rank well if the evidence behind it is strong. Unnamed sources and views beyond 2030 count half. Content farms were not read, and market-size, stock-market and data-centre forecasts were set aside as out of scope. Real-world evidence and GitHub activity were gathered only for the most-voiced predictions; elsewhere those signals count as neutral, which favours widely voiced predictions in this edition. News searches tend to surface supportive coverage, so real-world movement leans towards "moving toward it". Growth is shown only where last year had a real base; smaller topics are marked as new.</div>
   </section>
 
   <section id="data">
@@ -186,18 +186,20 @@ function voicesText(p) {
   return (n === 1 ? "1 voice" : `${n} voices`) + split + yrs;
 }
 function growthText(g, noun) {
+  if (g && g.growth == null && g.new) return 'New topic: too little activity last year to measure growth';
   if (!g || g.growth == null) return '<span class="more">Not enough data</span>';
-  const dir = g.growth >= 0 ? `up ${g.growth}%` : `down ${Math.abs(g.growth)}%`;
+  const x = 1 + g.growth / 100;
+  const dir = g.growth < 0 ? `down ${Math.abs(g.growth)}%` : x >= 10 ? "more than 10× last year's level" : x >= 2 ? `up ${x.toFixed(1)}×` : `up ${g.growth}%`;
   const cnt = g.count != null ? ` (about ${fmt(g.count)} ${noun} this year)` : "";
   const ex = (g.examples || []).slice(0, 1).map(e => ` · e.g. <a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>`).join("");
-  return `${dir} on last year${cnt}${ex}`;
+  return `${dir}${x >= 10 ? "" : " on last year"}${cnt}${ex}`;
 }
 function evidence(p) {
   const e = p.evidence;
   if (!e) return '<span class="more">Evidence is still being collected.</span>';
   const a = e.applied;
   const real = a ? `<b>${a.direction === "toward" ? "Moving toward it" : a.direction === "against" ? "Moving against it" : "No clear movement"}</b>. ${esc(a.note)} ${a.links.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">source ${i + 1}</a>`).join(" · ")}` : '<span class="more">Not enough data</span>';
-  const pub = e.public && e.public.growth != null ? `Wikipedia views ${e.public.growth >= 0 ? "up" : "down"} ${Math.abs(e.public.growth)}% on last year` : '<span class="more">Not enough data</span>';
+  const pub = e.public && (e.public.growth != null || e.public.new) ? `Wikipedia views ${growthText(e.public, "views")}` : '<span class="more">Not enough data</span>';
   return `<div class="sig">
     <div><span class="k">Real world</span><span>${real}</span></div>
     <div><span class="k">Research</span><span>Papers ${growthText(e.research, "papers")}</span></div>

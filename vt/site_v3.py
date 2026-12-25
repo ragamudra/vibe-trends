@@ -29,6 +29,11 @@ def build(con):
     cs = pd.read_sql("""SELECT cs.*, t.horizon, t.year, t.year_reason, t.categories FROM cluster_scores cs
                         JOIN trends t ON t.trend_id = cs.headline""", con)
     cs["cats"] = cs.categories.fillna("").str.split(",")
+    # Page rules: deadlines already passed stay in the data only; so do trends backed only by unnamed sources.
+    cs = cs[~cs.year.fillna("").map(lambda y: y.isdigit() and int(y) < 2027)]
+    named = {r[0] for r in con.execute("""SELECT DISTINCT t.cluster_id FROM trend_votes tv JOIN trends t USING (trend_id)
+                                          JOIN experts e ON e.expert_id = tv.voice WHERE COALESCE(e.kind, '') != 'unnamed'""")}
+    cs = cs[cs.cluster_id.isin(named)]
     q1, q2 = cs.score.quantile([0.5, 0.85])
     cs["signal"] = cs.score.map(lambda v: "Strong signal" if v >= q2 else "Moderate signal" if v >= q1 else "Early signal")
     cs = cs.sort_values("score", ascending=False)
@@ -89,14 +94,15 @@ def build(con):
         vs = votes.get(r.cluster_id, [])
         preds.append({
             "id": r.cluster_id, "line": r.prediction, "year": r.year or "", "horizon": r.horizon, "lens": r.lens,
-            "categories": [c for c in r.cats if c], "yes": int(r.voices_for), "no": int(r.voices_against),
+            "categories": [c for c in r.cats if c],
+            "yes": sum(v["stance"] == "support" for v in vs), "no": sum(v["stance"] == "oppose" for v in vs),
             "signal": r.signal, "rank_value": r.score, "why_year": r.year_reason, "lines": lines.get(r.cluster_id, []),
             "votes": vs, "years_given": sorted({v["year"][:4] for v in vs if v["year"][:4].isdigit()}),
             "evidence": {
-                "research": {"growth": _num(r.research_growth, True), "count": _num(r.research_this_year)},
-                "developer": {"growth": _num(r.developer_growth, True), "count": _num(r.developer_this_year)},
-                "community": {"growth": _num(r.community_growth, True), "count": _num(r.community_this_year)},
-                "public": {"growth": _num(r.public_growth, True)},
+                "research": {"growth": _num(r.research_growth, True), "count": _num(r.research_this_year), "new": bool(r.research_new_topic)},
+                "developer": {"growth": _num(r.developer_growth, True), "count": _num(r.developer_this_year), "new": bool(r.developer_new_topic)},
+                "community": {"growth": _num(r.community_growth, True), "count": _num(r.community_this_year), "new": bool(r.community_new_topic)},
+                "public": {"growth": _num(r.public_growth, True), "new": bool(r.public_new_topic)},
                 "applied": None if direction is None else {"direction": direction, "note": (a or {}).get("note", ""),
                                                            "links": (a or {}).get("links", [])}},
         })

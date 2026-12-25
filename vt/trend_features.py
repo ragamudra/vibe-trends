@@ -24,7 +24,8 @@ SIM = 0.35          # cosine similarity needed for an item to count as about the
 MIN_ITEMS = 3
 OPENALEX_PAGES, HN_HITS, GITHUB_PER_PAGE = 1, 1000, 100   # 1,000 papers, 1,000 stories, 100 repos per period
 GITHUB_TOP = 300
-APPLIED_TOP = 400   # real-world search (Tavily pay-as-you-go) for the top lines by voices
+APPLIED_TOP = 400
+MIN_BASE = {"research": 20, "developer": 20, "community": 20, "public": 10000}  # last-year count needed for growth   # real-world search (Tavily pay-as-you-go) for the top lines by voices
 
 
 def _openalex(con, q, per):
@@ -362,6 +363,9 @@ def score_clusters(con):
     cl["funding"] = g.apply(lambda x: links(x, "funding"), include_groups=False)
     for n in ("research", "developer", "community", "public"):
         gr = pd.to_numeric(lines[f"{n}_growth"], errors="coerce")
+        pri_all = pd.to_numeric(lines[f"{n}_est_pri"], errors="coerce")
+        gr = gr.where(pri_all >= MIN_BASE[n])  # growth from a tiny base (3 repos -> 180) is noise, not momentum
+        lines[f"{n}_new"] = (pd.to_numeric(lines[f"{n}_est_cur"], errors="coerce") > 0) & ~(pri_all >= MIN_BASE[n])
         keep = gr.notna()
         lines[f"{n}_g"] = gr
         lines[f"{n}_c"] = pd.to_numeric(lines[f"{n}_est_cur"], errors="coerce").where(keep)
@@ -369,6 +373,7 @@ def score_clusters(con):
         g = lines.groupby("cluster_id")
         cl[f"{n}_this_year"], cl[f"{n}_last_year"] = g[f"{n}_c"].mean(), g[f"{n}_p"].mean()
         cl[f"{n}_growth"] = g[f"{n}_g"].mean()
+        cl[f"{n}_new_topic"] = g[f"{n}_new"].any() & cl[f"{n}_growth"].isna()
 
     pct = lambda s: (lambda x: (x.rank(method="average") - 1) / max(x.notna().sum() - 1, 1))(pd.to_numeric(s, errors="coerce"))
     grp = pd.DataFrame(index=cl.index)
