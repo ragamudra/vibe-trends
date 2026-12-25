@@ -60,7 +60,7 @@ a { color: var(--accent) }
   <h2>The five steps</h2>
   <figure>
     <div class="scroll">
-    <svg viewBox="0 0 1000 330" role="img" aria-label="Pipeline: 179 searches find 1,915 articles; 1,392 are read into 5,477 in-scope views; views are clustered into 1,245 trends; every trend is scored on 17 features; 116 trends are shown. People checked the reading and the clusters.">
+    <svg viewBox="0 0 1000 345" role="img" aria-label="Pipeline: 179 searches find 1,915 articles; 1,392 are read into 5,477 in-scope views; views are clustered into 1,248 trends; every trend is scored on 17 features; 115 trends are shown. People checked the reading and the clusters.">
       <defs>
         <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
       </defs>
@@ -85,14 +85,14 @@ a { color: var(--accent) }
         <text x="34" y="100">1 COLLECT</text><text x="230" y="100">2 READ</text><text x="426" y="100">3 CLUSTER</text><text x="622" y="100">4 SCORE</text><text x="818" y="100">5 EXTRACT</text>
       </g>
       <g font-size="15" font-weight="700" fill="currentColor">
-        <text x="34" y="126">179 searches</text><text x="230" y="126">1,392 read</text><text x="426" y="126">1,245 trends</text><text x="622" y="126">17 features</text><text x="818" y="126">116 shown</text>
+        <text x="34" y="126">179 searches</text><text x="230" y="126">1,392 read</text><text x="426" y="126">1,248 trends</text><text x="622" y="126">17 features</text><text x="818" y="126">115 shown</text>
       </g>
       <g font-size="12" fill="currentColor">
         <text x="34" y="150">40 broad</text><text x="34" y="168">80 named voices</text><text x="34" y="186">59 tech-shift</text>
         <text x="230" y="150">5,477 views kept</text><text x="230" y="168">who · what · when</text><text x="230" y="186">962 voices</text>
         <text x="426" y="150">tree cut at 0.45</text><text x="426" y="168">re-cut 0.35 if &gt; 40</text><text x="426" y="186">1 line + 1 year</text>
         <text x="622" y="150">per prediction</text><text x="622" y="168">combined per trend</text><text x="622" y="186">weights → 0–100</text>
-        <text x="818" y="150">85 technology</text><text x="818" y="168">ranked per horizon</text><text x="818" y="186">full list in dataset</text>
+        <text x="818" y="150">84 technology</text><text x="818" y="168">ranked per horizon</text><text x="818" y="186">full list in dataset</text>
       </g>
 
       <!-- arrows with what flows -->
@@ -103,7 +103,7 @@ a { color: var(--accent) }
       <g font-size="11" fill="var(--muted)" text-anchor="middle">
         <text x="193" y="68">1,915</text><text x="193" y="80">articles</text>
         <text x="389" y="68">5,477</text><text x="389" y="80">views</text>
-        <text x="585" y="68">1,245</text><text x="585" y="80">trends</text>
+        <text x="585" y="68">1,248</text><text x="585" y="80">trends</text>
         <text x="781" y="68">ranked</text><text x="781" y="80">list</text>
       </g>
 
@@ -118,7 +118,7 @@ a { color: var(--accent) }
       <g font-size="12" fill="currentColor">
         <text x="20" y="276">duplicate pages</text><text x="20" y="292">(same text)</text>
         <text x="216" y="276">411 content-farm pages</text><text x="216" y="292">vague, company targets,</text><text x="216" y="308">advice, out of scope</text>
-        <text x="412" y="276">350 off-topic lines</text><text x="412" y="292">detached; 173 duplicate</text><text x="412" y="308">trends, 33 lines merged</text>
+        <text x="412" y="276">350 off-topic lines</text><text x="412" y="292">detached; 173 duplicate</text><text x="412" y="308">trends, 33 lines merged;</text><text x="412" y="324">4 opposite lines split off</text>
         <text x="608" y="276">missing feature</text><text x="608" y="292">counts as neutral</text>
         <text x="804" y="276">deadline before 2027,</text><text x="804" y="292">or no named voice</text><text x="804" y="308">(kept in the dataset)</text>
       </g>
@@ -223,7 +223,7 @@ a { color: var(--accent) }
 <section>
   <div class="micro">Figure 4</div>
   <h2>Cleaning the clusters</h2>
-  <p class="deck">Grouping by meaning gets most things right but needs two corrections, both judged by Haiku because text similarity alone cannot tell them apart.</p>
+  <p class="deck">Grouping by meaning gets most things right but needs corrections, all judged by Haiku because text similarity alone cannot tell them apart: off-topic lines are detached, duplicates are merged, and lines that predict the opposite of their trend (4 this edition, such as "China becomes the leader" inside "the US keeps its lead") are split off so their voices back the opposite prediction.</p>
   <figure>
     <div class="scroll">
     <svg viewBox="0 0 1000 250" role="img" aria-label="Left: an off-topic line is detached from a trend and becomes its own trend. Right: two trends making the same prediction in different years are merged into one.">
