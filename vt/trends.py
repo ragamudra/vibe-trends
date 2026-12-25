@@ -412,9 +412,10 @@ def trend_lens(con, batch=60):
 
 CLUSTER_MERGE_CUT = 0.40  # complete linkage on headline lines with the same year: candidates for Haiku
 
-CLUSTER_MERGE_PROMPT = """These AI prediction headlines share a year and look alike. A reader of a trends article wants the
+CLUSTER_MERGE_PROMPT = """These AI prediction headlines look alike (their years may differ). A reader of a trends article wants the
 general prediction, not fine print. Return groups of two or more IDs that make the same general prediction: the same
-capability, shift or event, even if one says "most" and another "nearly all", or the wording and detail differ.
+capability, shift or event, even if one says "most" and another "nearly all", the years differ, or the wording
+and detail differ.
 Keep apart predictions about different things (e.g. "AI writes most code" vs "most people write with AI", or
 "robots in factories" vs "robots in homes"). Put the IDs in trend_ids.
 
@@ -435,7 +436,7 @@ def cluster_merge(con):
     merged, alive = 0, set(h.cluster_id)
     size = dict(zip(h.cluster_id, h["size"]))
     text = dict(zip(h.cluster_id, h.prediction))
-    for _, g in h.groupby("year"):
+    for _, g in h.groupby(lambda i: 0):  # all years together: the general prediction matters, not the year
         if len(g) < 2:
             continue
         idx = list(g.index)
@@ -470,3 +471,52 @@ def cluster_merge(con):
                     merged += 1
     con.commit()
     print(f"cluster_merge: {merged} clusters merged into others; {len(alive)} in-scope clusters remain")
+
+
+DETACH_SCHEMA = llm.obj({"clusters": {"type": "array", "items": llm.obj({
+    "cluster_id": {"type": "string"},
+    "off_topic_line_ids": {"type": "array", "items": {"type": "string"}},
+})}})
+
+DETACH_PROMPT = """Each block is one trend: a headline prediction and other lines grouped with it. For each trend, list the
+IDs of lines that are NOT about the same thing as the headline (a different subject, capability or shift), so they
+can stand on their own. Lines that are a variant, a step towards, a timing view or a consequence of the headline's
+subject belong and must NOT be listed. When unsure, keep the line (do not list it).
+
+{blocks}"""
+
+
+def trend_detach(con, batch=8):
+    """Lines grouped with a trend but about something else become their own trend (one per line)."""
+    t = pd.read_sql("SELECT trend_id, cluster_id, prediction, statements FROM trends WHERE scope='in'", con)
+    t = t.sort_values(["cluster_id", "statements", "trend_id"], ascending=[True, False, True])
+    multi = [g for _, g in t.groupby("cluster_id") if len(g) > 1]
+    nxt = int(con.execute("SELECT max(CAST(substr(cluster_id, 2) AS INTEGER)) FROM trend_clusters").fetchone()[0]) + 1
+    moved = 0
+    for i in range(0, len(multi), batch):
+        part = multi[i:i + batch]
+        blocks = "\n\n".join(f"Trend {g.cluster_id.iloc[0]}\nHEADLINE {g.trend_id.iloc[0]}: {g.prediction.iloc[0]}\n"
+                             + "\n".join(f"- {r.trend_id}: {r.prediction}" for r in g.iloc[1:].itertuples()) for g in part)
+        data = None
+        for attempt in range(3):
+            try:
+                data, _ = llm.call_json(con, "trend_detach", part[0].cluster_id.iloc[0], DETACH_PROMPT.format(blocks=blocks),
+                                        DETACH_SCHEMA, timeout=90)
+                break
+            except llm.BudgetExceeded:
+                raise
+            except Exception as e:
+                print(f"  retry {attempt + 1}: {type(e).__name__}", flush=True)
+        valid = {g.cluster_id.iloc[0]: set(g.trend_id.iloc[1:]) for g in part}
+        for c in (data or {}).get("clusters", []):
+            for tid in c["off_topic_line_ids"]:
+                if tid not in valid.get(c["cluster_id"], set()):
+                    continue
+                new = f"K{nxt:04d}"
+                nxt += 1
+                con.execute("""UPDATE trend_clusters SET cluster_id=? WHERE statement_id IN
+                               (SELECT statement_id FROM trend_votes_raw WHERE trend_id=?)""", (new, tid))
+                con.execute("UPDATE trends SET cluster_id=? WHERE trend_id=?", (new, tid))
+                moved += 1
+        con.commit()
+    print(f"trend_detach: {len(multi)} multi-line trends checked; {moved} off-topic lines now stand alone")

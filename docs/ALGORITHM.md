@@ -21,8 +21,8 @@ The flow has five steps:
 | Articles read (content farms, duplicates and out-of-window pages skipped) | 1,392 |
 | In-scope views on where AI is heading | 5,477 |
 | Distinct voices (people and organisations) | 962 |
-| Trends (clusters of similar views) | 1,012 |
-| Technology trends | 386 |
+| Trends (clusters of similar views) | 1,245 |
+| Technology trends | 479 |
 
 ## 1. Collect
 
@@ -86,9 +86,15 @@ analyst speaking for their firm counts as the firm.
 3. Judges every view against that line: supports, opposes, or says nothing about it.
 4. Tags scope (in or out), categories (9) and 2–4 plain search keywords.
 
-**Merging duplicates.** Lines with the same year and near-identical meaning, then whole clusters whose headline
-lines make the same general prediction ("most cognitive tasks" and "nearly all cognitive work"), are merged.
-Candidates come from embedding distance, and Haiku confirms each merge.
+**Cleaning the clusters.** Three passes:
+- Lines that sit in a cluster but are about something else (a different subject, capability or shift) are
+  detached and stand as their own trends. Haiku judges this, because embedding similarity alone cannot tell
+  "AI automates AI research" apart from "India meets its national AI goals".
+- Lines with the same year and near-identical meaning are merged.
+- Whole clusters whose headlines make the same general prediction are merged, whatever their years ("AI speeds up
+  its own research by 2027" and "AI fully automates AI research by 2028").
+
+For the merges, candidates come from embedding distance and Haiku confirms each one.
 
 **Lens.** Each line is tagged with one lens: *technology* (how AI itself changes: models, how they are built and
 run, what AI can do), *enterprise* (how organisations adopt and manage AI) or *society* (economy, jobs, funding,
@@ -180,5 +186,5 @@ are tallied.
 
 ## Cost and tools
 
-About ₹688 of Claude Haiku calls, plus Tavily search, OpenAlex, GitHub, Hacker News and Wikimedia APIs.
+About ₹695 of Claude Haiku calls, plus Tavily search, OpenAlex, GitHub, Hacker News and Wikimedia APIs.
 Python, SQLite, sentence-transformers and scikit-learn. Code: https://github.com/ragamudra/vibe-trends

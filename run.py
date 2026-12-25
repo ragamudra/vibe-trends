@@ -19,7 +19,7 @@ from vt import analyze, config, conviction, dataset, dataset_v3, db, extract_v3,
 STAGES = ["plan", "search", "fetch", "extract", "voices", "cluster", "review", "tag", "rank", "strength", "history",
           "authority", "conviction", "dedupe", "conviction", "scope", "tests", "evidence", "matrix", "score", "coverage", "export", "workbook",
           "dataset", "site",
-          "trend_cluster", "trend_canon", "trend_conviction", "trend_evidence", "trend_score", "extract_v3", "site_v3", "trend_merge", "applied_prefetch", "dataset_v3", "trend_attach", "trend_lens", "cluster_score", "cluster_merge"]
+          "trend_cluster", "trend_canon", "trend_conviction", "trend_evidence", "trend_score", "extract_v3", "site_v3", "trend_merge", "applied_prefetch", "dataset_v3", "trend_attach", "trend_lens", "cluster_score", "cluster_merge", "trend_detach"]
 
 
 def status(con):
@@ -78,6 +78,8 @@ def main():
             trends.trend_canon(con, trends.sample_ids(con) if a.sample else None)
         elif s == "trend_conviction":
             trends.trend_conviction(con)
+        elif s == "trend_detach":
+            trends.trend_detach(con)
         elif s == "cluster_merge":
             trends.cluster_merge(con)
         elif s == "cluster_score":

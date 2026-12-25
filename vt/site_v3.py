@@ -60,11 +60,16 @@ def build(con):
         FROM trend_votes tv JOIN trends t USING (trend_id) JOIN statements s USING (statement_id)
         JOIN experts e ON e.expert_id = s.expert_id LEFT JOIN experts v ON v.expert_id = s.voice_id
         JOIN articles a USING (article_id)
-        WHERE t.scope = 'in' AND t.cluster_id IN ({ph}) ORDER BY tv.stance DESC, a.published_at DESC""", list(show)):
-        votes.setdefault(r["cluster_id"], []).append({
+        WHERE t.scope = 'in' AND t.cluster_id IN ({ph}) ORDER BY t.statements DESC, a.published_at DESC""", list(show)):
+        seen = votes.setdefault(r["cluster_id"], [])
+        if any(x["voice"] == r["voice"] for x in seen):  # each voice once per trend: its view on the most-viewed line
+            continue
+        seen.append({
             "voice": r["voice"], "stance": r["stance"], "said": r["paraphrase"], "year": r["deadline"] or "",
             "url": r["canonical_url"], "site": r["site"], "date": r["published_at"], "line": r["trend_id"],
             "half": r["kind"] == "unnamed" or r["deadline_basis"] == "beyond_2030"})
+    for c in votes:
+        votes[c].sort(key=lambda x: x["stance"] != "support")
     applied = {}
     if q("SELECT count(*) FROM sqlite_master WHERE name='trend_evidence'"):
         for r in con.execute(f"""SELECT t.cluster_id, e.applied_direction, e.applied_note, e.applied_detail, e.applied_relevance
