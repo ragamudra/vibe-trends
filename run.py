@@ -4,7 +4,7 @@
   python run.py search --limit 5         # one stage, optionally limited
   python run.py status                   # counts and spend so far
 
-Stages in order: plan search fetch extract voices cluster review tag rank strength history authority conviction dedupe conviction scope tests evidence matrix score coverage export workbook site
+Stages in order: plan search fetch extract voices cluster review tag rank strength history authority conviction dedupe conviction scope tests evidence matrix score coverage export workbook dataset site
 """
 import argparse
 import os
@@ -14,11 +14,11 @@ import warnings
 warnings.filterwarnings("ignore")
 from dotenv import load_dotenv
 
-from vt import analyze, config, conviction, db, export, extract, features, score, search, site, workbook
+from vt import analyze, config, conviction, dataset, db, export, extract, features, score, search, site, workbook
 
 STAGES = ["plan", "search", "fetch", "extract", "voices", "cluster", "review", "tag", "rank", "strength", "history",
           "authority", "conviction", "dedupe", "conviction", "scope", "tests", "evidence", "matrix", "score", "coverage", "export", "workbook",
-          "site"]
+          "dataset", "site"]
 
 
 def status(con):
@@ -70,6 +70,8 @@ def main():
             features.history(con)
         elif s in ("strength", "conviction", "dedupe", "scope", "tests"):
             getattr(conviction, s)(con)
+        elif s == "dataset":
+            dataset.build(con)
         elif s == "site":
             site.build(con)
         elif s == "authority":
