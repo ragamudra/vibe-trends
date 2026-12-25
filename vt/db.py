@@ -72,7 +72,7 @@ def now():
 
 def connect():
     config.RUN_DIR.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(config.DB_PATH, check_same_thread=False)
+    con = sqlite3.connect(config.DB_PATH, check_same_thread=False, timeout=60)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(SCHEMA)

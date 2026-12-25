@@ -1,7 +1,8 @@
 """Run settings for Vibe Trends 2027, Part 1. Values come from the reusable prompt and the engineering spec."""
 from pathlib import Path
 
-RUN_ID = "VT2027_20261224_V2"          # V1 is the pilot workbook; this run is the first scripted one
+import os as _os
+RUN_ID = _os.environ.get("VT_RUN", "VT2027_20261224_V2")  # V2: first scripted run; V3 (2026-12-25): relaxed extraction + tech scope
 FROM = "2026-10-01"
 THROUGH = "2026-12-24"                 # inclusive
 SHORT = (2027, 2027)
@@ -20,9 +21,9 @@ MODEL = "claude-haiku-5-5"
 PRICE_IN_PER_M = 0.10                  # USD, prompts up to 100K tokens
 PRICE_OUT_PER_M = 0.50
 USD_TO_INR = 86.0
-BUDGET_INR = 500.0                     # hard stop: no new Claude call once spend reaches this
-STAGE_BUDGET_INR = {"extract": 400.0}  # extraction stops here, keeping ~₹100 for review, tags, evidence and history
-EFFORT = {"extract": "medium", "review": "medium", "tag": "low"}
+BUDGET_INR = 700.0                     # hard stop: no new Claude call once spend reaches this
+STAGE_BUDGET_INR = {"extract": 400.0, "extract_v3": 620.0}  # extraction stops here, keeping ~₹100 for review, tags, evidence and history
+EFFORT = {"extract": "medium", "review": "medium", "tag": "low", "extract_v3": "low", "trend_canon": "low", "trend_votes": "low", "trend_applied": "low"}
 
 EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"   # all-mpnet-base-v2 is better but a 420 MB download
 CLUSTER_THRESHOLD = 0.30               # cosine distance, average linkage; see `sensitivity` output
@@ -31,7 +32,7 @@ SENSITIVITY_THRESHOLDS = [0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50]
 # ---- Search ------------------------------------------------------------------------------------------
 TAVILY_MAX_RESULTS = 15
 FETCH_WORKERS = 8
-LLM_WORKERS = 4
+LLM_WORKERS = int(_os.environ.get("VT_WORKERS", "4"))
 MAX_ARTICLE_CHARS = 60000              # ~15K tokens; longer sources are cut and flagged
 # Free pre-filter before extraction: the text must mention a horizon year or forecast language.
 FORECAST_PATTERN = r"\b(2027|2028|2029|2030|next year|predict\w*|forecast\w*|by the end of the decade)\b"
@@ -177,3 +178,24 @@ COVERAGE_TOPICS = {
     "Regulation": "AI regulation, AI laws, EU AI Act, US AI legislation, government AI rules",
 }
 COVERAGE_MATCH, COVERAGE_WEAK = 0.55, 0.40     # cosine similarity cut-offs
+
+# ---- V3 step C (2026-12-25): searches aimed at technology shifts, phrased as prediction questions ----------------
+TECH_QUERIES = [
+    "predictions for AI models in 2027", "how AI models will change in 2027", "what comes after large language models predictions",
+    "next AI architecture after transformers prediction", "AI research predictions 2027", "machine learning predictions for 2027",
+    "small language models predictions 2027", "on-device AI predictions 2027", "open-weight models predictions 2027",
+    "world models predictions 2027", "reasoning models predictions 2027", "test-time compute scaling predictions",
+    "AI agents technology predictions 2027", "multimodal AI predictions 2027", "AI video generation predictions 2027",
+    "voice AI predictions 2027", "robotics foundation models predictions 2027", "AI inference efficiency predictions 2027",
+    "LLM predictions 2027", "AI engineering predictions 2027", "AI coding agents predictions 2027",
+    "continual learning AI predictions", "AI scaling predictions 2027", "open source AI predictions 2027",
+    "edge AI hardware predictions 2027", "frontier AI labs what to expect in 2027", "AI 2026 year in review what to expect in 2027",
+    "what AI researchers expect next year", "AI trends 2027 for developers", "India AI models predictions 2027",
+]
+TECH_VOICES = [
+    "Andrej Karpathy", "Yann LeCun", "Sebastian Raschka", "Simon Willison", "Nathan Lambert", "Jim Fan", "Shawn Wang swyx",
+    "Francois Chollet", "Noam Brown", "Jeff Dean", "Oriol Vinyals", "Percy Liang", "Chip Huyen", "Andrew Ng", "Thomas Wolf",
+    "Clem Delangue", "Tri Dao", "Albert Gu", "Jason Wei", "Lilian Weng", "Soumith Chintala", "Pratyush Kumar Sarvam",
+    "Vivek Raghavan Sarvam", "Ilya Sutskever", "Demis Hassabis", "Jack Clark", "Dwarkesh Patel", "Ethan Mollick",
+    "Arvind Narayanan", "Mustafa Suleyman",
+]

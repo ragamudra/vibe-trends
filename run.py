@@ -14,11 +14,12 @@ import warnings
 warnings.filterwarnings("ignore")
 from dotenv import load_dotenv
 
-from vt import analyze, config, conviction, dataset, db, export, extract, features, score, search, site, workbook
+from vt import analyze, config, conviction, dataset, dataset_v3, db, extract_v3, site_v3, trend_features, trends, export, extract, features, score, search, site, workbook
 
 STAGES = ["plan", "search", "fetch", "extract", "voices", "cluster", "review", "tag", "rank", "strength", "history",
           "authority", "conviction", "dedupe", "conviction", "scope", "tests", "evidence", "matrix", "score", "coverage", "export", "workbook",
-          "dataset", "site"]
+          "dataset", "site",
+          "trend_cluster", "trend_canon", "trend_conviction", "trend_evidence", "trend_score", "extract_v3", "site_v3", "trend_merge", "applied_prefetch", "dataset_v3", "trend_attach", "trend_lens", "cluster_score", "cluster_merge"]
 
 
 def status(con):
@@ -44,6 +45,7 @@ def status(con):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=STAGES + ["all", "status"])
+    ap.add_argument("--sample", action="store_true", help="trend_canon: 20 clusters only")
     ap.add_argument("--limit", type=int, help="cap items for this stage (smoke tests)")
     a = ap.parse_args()
     load_dotenv(config.ENV_FILE)
@@ -70,6 +72,34 @@ def main():
             features.history(con)
         elif s in ("strength", "conviction", "dedupe", "scope", "tests"):
             getattr(conviction, s)(con)
+        elif s == "trend_cluster":
+            trends.trend_cluster(con)
+        elif s == "trend_canon":
+            trends.trend_canon(con, trends.sample_ids(con) if a.sample else None)
+        elif s == "trend_conviction":
+            trends.trend_conviction(con)
+        elif s == "cluster_merge":
+            trends.cluster_merge(con)
+        elif s == "cluster_score":
+            trend_features.score_clusters(con)
+        elif s == "trend_attach":
+            trends.trend_attach(con)
+        elif s == "trend_lens":
+            trends.trend_lens(con)
+        elif s == "dataset_v3":
+            dataset_v3.build(con)
+        elif s == "applied_prefetch":
+            trend_features.applied_prefetch(con)
+        elif s == "trend_merge":
+            trends.trend_merge(con)
+        elif s == "site_v3":
+            site_v3.build(con)
+        elif s == "extract_v3":
+            extract_v3.run(con, a.limit)
+        elif s == "trend_evidence":
+            trend_features.evidence(con)
+        elif s == "trend_score":
+            trend_features.score(con)
         elif s == "dataset":
             dataset.build(con)
         elif s == "site":

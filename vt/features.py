@@ -22,7 +22,8 @@ CUR, PRI = config.CURRENT_PERIOD, config.PRIOR_PERIOD
 
 
 # ---- HTTP with a resumable cache ---------------------------------------------------------------------
-def cached_get(con, url, params=None, headers=None, delay=0.0, method="GET", body=None):
+def cached_get(con, url, params=None, headers=None, delay=0.0, method="GET", body=None, secret_params=None):
+    """secret_params (API keys) are sent but kept out of the cache key and the stored body."""
     key = method + " " + url + "?" + urllib.parse.urlencode(sorted((params or {}).items())) + json.dumps(body or {})
     with _db_lock:
         row = con.execute("SELECT status, body FROM http_cache WHERE key=?", (key,)).fetchone()
@@ -30,7 +31,7 @@ def cached_get(con, url, params=None, headers=None, delay=0.0, method="GET", bod
         return row["status"], (json.loads(row["body"]) if row["body"] else None)
     time.sleep(delay)
     try:
-        r = httpx.request(method, url, params=params, json=body, timeout=40, follow_redirects=True,
+        r = httpx.request(method, url, params={**(params or {}), **(secret_params or {})} or None, json=body, timeout=40, follow_redirects=True,
                           headers={"user-agent": config.UA_RESEARCH, **(headers or {})})
         status, data = r.status_code, (r.json() if r.status_code == 200 else None)
     except Exception as e:

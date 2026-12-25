@@ -36,7 +36,7 @@ def cost_usd(usage):
     return usage.input_tokens * config.PRICE_IN_PER_M / 1e6 + usage.output_tokens * config.PRICE_OUT_PER_M / 1e6
 
 
-def call_json(con, stage, item_id, prompt, schema, max_tokens=16000):
+def call_json(con, stage, item_id, prompt, schema, max_tokens=16000, timeout=None):
     """Return (parsed_json or None, note). Cached by stage + model + prompt + schema."""
     key = hashlib.sha256(json.dumps([stage, config.MODEL, SYSTEM, prompt, schema]).encode()).hexdigest()
     with _lock:
@@ -48,7 +48,7 @@ def call_json(con, stage, item_id, prompt, schema, max_tokens=16000):
         if spent_inr >= cap:
             raise BudgetExceeded(f"Budget of ₹{cap:.0f} reached for stage {stage}")
 
-    resp = client().messages.create(
+    resp = (client().with_options(timeout=timeout) if timeout else client()).messages.create(
         model=config.MODEL,
         max_tokens=max_tokens,
         system=SYSTEM,

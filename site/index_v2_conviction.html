@@ -1,0 +1,232 @@
+<title>Vibe Trends 2027</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="AI predictions for 2027–2030, ranked by who backs them, how firmly they say it and how their earlier forecasts fared.">
+<style>
+/* Layout (modelled on the user's Expert conviction pilot): dark header band, sticky nav with a category switch,
+   two horizon blocks of expandable rows, then track records, method and sources */
+:root {
+  --band: #103730; --band-ink: #f7f7ec; --band-muted: #cfe5da; --band-line: #56756a;
+  --paper: #faf9f3; --card: #fffefa; --ink: #142824; --head: #103730; --muted: #49655d; --line: #d6ded5;
+  --accent: #327568; --link: #006552; --soft: #e2f2e7; --calc: #edf5ee; --warm: #f9ead9; --clay: #974020;
+  --meter: #dce4df; --bar: #267a66; --bar-low: #a35d2c; --th: #eff3ec;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --band: #0b2420; --band-ink: #eef3ec; --band-muted: #a9c7ba; --band-line: #2f4c43;
+  --paper: #111a18; --card: #16221f; --ink: #e3ebe7; --head: #cfe7dc; --muted: #9ab0a8; --line: #2a3a35;
+  --accent: #6fb5a3; --link: #7fd0bb; --soft: #183630; --calc: #1a2c28; --warm: #3a2a1d; --clay: #e7a37e;
+  --meter: #2a3a35; --bar: #4fae95; --bar-low: #d08a5a; --th: #1b2825; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --band: #0b2420; --band-ink: #eef3ec; --band-muted: #a9c7ba; --band-line: #2f4c43;
+  --paper: #111a18; --card: #16221f; --ink: #e3ebe7; --head: #cfe7dc; --muted: #9ab0a8; --line: #2a3a35;
+  --accent: #6fb5a3; --link: #7fd0bb; --soft: #183630; --calc: #1a2c28; --warm: #3a2a1d; --clay: #e7a37e;
+  --meter: #2a3a35; --bar: #4fae95; --bar-low: #d08a5a; --th: #1b2825; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { color: var(--ink); background: var(--paper); font: 16px/1.54 var(--sans); -webkit-font-smoothing: antialiased }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--band) }
+h1, h2, h3, p { margin: 0 } p + p { margin-top: 10px }
+.wrap { max-width: 1110px; margin: auto; padding-left: max(36px, env(safe-area-inset-left, 0px)); padding-right: max(36px, env(safe-area-inset-right, 0px)) }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px }
+:focus-visible { outline: 3px solid #c77327; outline-offset: 2px }
+.micro, th, .eyebrow { font: 650 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase }
+
+header { color: var(--band-ink); background: var(--band); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px) }
+.eyebrow { color: var(--band-muted); border-bottom: 1px solid var(--band-line); padding-block: 22px; display: flex; align-items: center; gap: 10px }
+.eyebrow span { margin-left: auto }
+.dot { display: inline-block; width: 13px; height: 13px; border-radius: 100%; background: #e9b676; box-shadow: 5px 0 #87b69a; margin-right: 6px }
+h1, h2 { font: normal clamp(34px, 5.7vw, 62px)/1.06 var(--serif); letter-spacing: -.035em; text-wrap: balance }
+h1 { padding-block: 34px 16px }
+header p { max-width: 835px; font-size: 18px; color: var(--band-muted); padding-bottom: 34px }
+h2 { font-size: clamp(28px, 4.3vw, 40px); margin: 9px 0 14px }
+h3 { font-size: 18px; line-height: 1.3; margin-bottom: 7px }
+
+nav { background: var(--card); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; border-bottom: 1px solid var(--line) }
+nav .wrap { display: flex; gap: 24px; align-items: center; overflow-x: auto; scrollbar-width: none }
+nav a { white-space: nowrap; font-size: 14px; text-decoration: none; font-weight: 600; padding-block: 14px }
+nav a:hover { text-decoration: underline }
+nav label { margin-left: auto; font: 650 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap }
+select { background: var(--card); padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; font: 500 14px var(--sans); color: var(--head); cursor: pointer; max-width: 100% }
+
+main { padding-bottom: 52px }
+section { margin: 38px 0; scroll-margin-top: 72px }
+.micro { color: var(--accent) }
+.deck { max-width: 870px; color: var(--muted); margin-bottom: 19px }
+strong { color: var(--head) }
+.focus { background: var(--soft); padding: 17px 21px; border-radius: 8px; margin: 17px 0 }
+.warm { background: var(--warm) }
+.small, small { font-size: 13px; color: var(--muted) }
+small { display: block; margin-top: 5px }
+
+.subhead { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 0 8px; gap: 10px }
+.subhead h3 { margin: 0; font: normal 26px/1.3 var(--serif); color: var(--head) }
+details { border: 1px solid var(--line); background: var(--card); border-radius: 8px; margin: 8px 0; scroll-margin-top: 75px }
+summary { cursor: pointer; padding: 16px 20px; list-style: none; display: flex; align-items: center; gap: 15px; font-weight: 600; line-height: 1.38 }
+summary::-webkit-details-marker { display: none }
+summary::after { content: "+"; color: var(--accent); font-size: 20px; margin-left: 4px }
+details[open] > summary::after { content: "−" }
+summary:hover { background: var(--calc) }
+.index { font: 700 13px/1.3 var(--mono); color: var(--accent); width: 24px; flex: none }
+.main { flex: 1; min-width: 0 } .main small { font-weight: 400 }
+.tag { padding: 5px 9px; border-radius: 5px; background: var(--soft); color: var(--accent); font-size: 12px; white-space: nowrap; font-weight: 500 }
+.tag.low { background: var(--warm); color: var(--clay) }
+.score { width: 92px; text-align: right; font: 600 18px/1.3 var(--sans); font-variant-numeric: tabular-nums; flex: none }
+.meter { display: block; position: relative; background: var(--meter); height: 5px; border-radius: 9px; overflow: hidden; margin-top: 6px }
+.meter::after { content: ""; position: absolute; width: 2px; left: 50%; top: 0; height: 100%; background: var(--paper) }
+.meter b { background: var(--bar); display: block; height: 100% }
+.meter b.lowbar { background: var(--bar-low) }
+.inside { padding: 17px 20px 19px; border-top: 1px solid var(--line); font-size: 15px }
+.inside > .micro { display: block; margin: 0 0 8px }
+.inside .micro.gap { display: block; margin: 14px 0 6px }
+.evidence { padding: 6px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 8px }
+.evidence small { line-height: 1.8 }
+.calc { padding: 14px 16px; background: var(--calc); border-radius: 6px; margin: 16px 0 }
+.math { font: 500 14px/1.55 var(--mono); overflow-wrap: anywhere }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 30px }
+.test { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 6px }
+.panel { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 18px 21px; font-size: 15px; line-height: 1.52; min-width: 0 }
+.panel .micro { display: block; margin-bottom: 8px }
+.empty { color: var(--muted); padding: 10px 2px }
+
+.scroller { overflow-x: auto; margin: 14px 0 20px; border: 1px solid var(--line); border-radius: 7px; background: var(--card) }
+table { border-collapse: collapse; width: 100%; text-align: left; font-size: 14px; font-variant-numeric: tabular-nums; min-width: 620px }
+th, td { padding: 11px 15px; vertical-align: top }
+th { color: var(--muted); background: var(--th) }
+tr + tr td { border-top: 1px solid var(--line) }
+td:first-child { font-weight: 600; color: var(--head) }
+.foot { color: var(--muted); padding-top: 21px; border-top: 1px solid var(--line); font-size: 13px }
+
+@media (max-width: 730px) {
+  .wrap { padding-left: max(17px, env(safe-area-inset-left, 0px)); padding-right: max(17px, env(safe-area-inset-right, 0px)) }
+  nav .wrap { gap: 16px } header p { font-size: 16px } .grid { grid-template-columns: minmax(0, 1fr) }
+  section { margin: 27px 0 } .inside, .focus, .panel { padding: 14px }
+  summary { display: grid; grid-template-columns: 20px minmax(0, 1fr) 56px 12px; gap: 6px 9px; padding: 13px; font-size: 15px }
+  .main { grid-column: 2; grid-row: 1 } .score { grid-column: 3; grid-row: 1; width: auto; font-size: 16px }
+  .tag { grid-column: 2; grid-row: 2; justify-self: start } summary::after { grid-column: 4; grid-row: 1 }
+  .subhead h3 { font-size: 21px }
+}
+</style>
+
+<header><div class="wrap">
+  <div class="eyebrow"><i class="dot"></i>Vibe Trends &nbsp;/&nbsp; 2027–30 <span id="snap">24 Dec 2026</span></div>
+  <h1 id="title">Top AI predictions</h1>
+  <p><span id="sub">Predictions for 2027–30, ranked by who backs them, how firmly they say it and how their earlier forecasts fared.</span></p>
+</div></header>
+
+<nav><div class="wrap">
+  <a href="#rank">Predictions</a><a href="#history">Track records</a><a href="#method">Scoring</a><a href="#data">Sources</a>
+  <label for="cat">Category</label><select id="cat"><option value="">All categories</option></select>
+</div></nav>
+
+<main class="wrap">
+  <section id="rank">
+    <div class="micro">01 &nbsp;/&nbsp; Predictions</div>
+    <h2>Which predictions have the most support?</h2>
+    <div class="focus"><strong>Read 50 as neutral.</strong> Higher scores mean firmer backing from more voices with better records. A score of 70 is not a 70% chance. Open any row for the sources, the calculation and a proposed test.</div>
+    <div class="small" id="status" aria-live="polite"></div>
+    <div id="near"><div class="subhead"><h3>Near term · 2027</h3><span class="micro">Score / 100</span></div><div class="rows"></div></div>
+    <div id="long"><div class="subhead"><h3>Long term · 2028–30</h3><span class="micro">Score / 100</span></div><div class="rows"></div></div>
+  </section>
+
+  <section id="history">
+    <div class="micro">02 &nbsp;/&nbsp; Historical accuracy</div>
+    <h2>How much weight should a forecaster get?</h2>
+    <p class="deck">Voices whose earlier forecasts could be graded from published sources. Most voices have no usable record and get a neutral weight of 1. These are broad records across AI topics, not accuracy in one category.</p>
+    <div class="scroller"><table id="tr"><thead><tr><th scope="col">Voice</th><th scope="col">Hits</th><th scope="col">Partial</th><th scope="col">Misses</th><th scope="col">Graded</th><th scope="col">Raw credit</th><th scope="col">Adjusted</th><th scope="col">Weight</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="method">
+    <div class="micro">03 &nbsp;/&nbsp; Method</div>
+    <h2>From statement to score</h2>
+    <div class="grid">
+      <div class="panel"><span class="micro">1 &nbsp;/&nbsp; Match the claim</span><h3>Count each voice once</h3>Statements that predict the same outcome, scope and deadline year are grouped. Repeated coverage of one person counts once, using their latest view. Company announcements about their own products are left out.</div>
+      <div class="panel"><span class="micro">2 &nbsp;/&nbsp; Read the language</span><h3>Turn the stance into points</h3>A stated probability is used as given. Otherwise a firm forecast earns 90 and a hedged or conditional one 75. A firm "it won't happen" earns 10, a hedged one 25, even odds 50.</div>
+      <div class="panel"><span class="micro">3 &nbsp;/&nbsp; Check past outcomes</span><h3>Give partial credit</h3>A hit earns 1, a partial 0.5 and a miss 0. Add 5 points and 10 cases so small records stay near 50%, then double that share to get a weight. No record means a weight of 1.</div>
+      <div class="panel"><span class="micro">4 &nbsp;/&nbsp; Rank by horizon</span><h3>Start with one neutral vote</h3>Begin at 50 with weight 1, add each voice's points times its weight, and divide by the total weight. A lone firm forecast becomes 70. Doubters pull the score below 50.</div>
+    </div>
+    <div class="focus warm"><strong>Limits.</strong> The voices come from what our searches found between 1 October and 24 December 2026. Voices may rely on the same evidence. The score reflects what forecasters say, not research output, developer activity or real-world use.</div>
+  </section>
+
+  <section id="data">
+    <div class="micro">04 &nbsp;/&nbsp; Evidence</div>
+    <h2>Sources</h2>
+    <p class="deck" id="srcdeck"></p>
+    <details><summary><span class="main">Browse the sources behind the predictions shown</span></summary><div class="inside"><div class="scroller"><table id="src"><thead><tr><th scope="col">Published</th><th scope="col">Source</th><th scope="col">Voice</th></tr></thead><tbody></tbody></table></div></div></details>
+  </section>
+  <div class="foot" id="foot"></div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const date = d => d ? new Date(d.slice(0, 10) + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+const month = d => !d ? "Timing open" : d.length === 4 ? d : new Date((d + "-01").slice(0, 10) + "T00:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+const BASIS = { "stated probability": "Stated probability", "support · declarative": "Firm forecast", "support · qualified": "Hedged forecast",
+  "support · conditional": "Conditional forecast", "oppose · declarative": "Firm doubt", "oppose · qualified": "Hedged doubt",
+  "oppose · conditional": "Conditional doubt", "even": "Even odds", "below half": "Below even odds" };
+const NUM = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+let D, cat = "";
+
+function label(p) {
+  const n = p.votes.length;
+  if (n > 1) return `${NUM[n - 1] || n} voices`;
+  return BASIS[p.votes[0]?.basis] || "One voice";
+}
+function rankList(list) {
+  let last = null, r = 0;
+  return list.map((p, i) => { if (p.d1 !== last) { r = i + 1; last = p.d1 } return { ...p, _r: r, _tie: false } })
+    .map((p, i, a) => ({ ...p, _tie: a.some((q, j) => j !== i && q._r === p._r) }));
+}
+function row(p) {
+  const names = p.votes.map(v => v.voice);
+  const who = names.length > 2 ? `${names.length} voices` : names.join(" and ") || "No scored voice";
+  const geo = p.india ? "India" : "Global";
+  const ev = p.votes.map(v => `<div class="evidence"><strong>${esc(v.voice)}</strong> · ${date(v.published)}<br>${esc(v.said)}
+      ${v.condition ? `<br><span class="small">Condition: ${esc(v.condition)}</span>` : ""}
+      <small><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.site)} ↗</a> ${BASIS[v.basis] || esc(v.basis)} &nbsp;·&nbsp; Points ${Math.round(v.points)} &nbsp;·&nbsp; Weight ${v.weight.toFixed(3)}</small></div>`).join("");
+  const num = ["50", ...p.votes.map(v => `${Math.round(v.points)} × ${v.weight.toFixed(3)}`)].join(" + ");
+  const den = ["1", ...p.votes.map(v => v.weight.toFixed(3))].join(" + ");
+  const low = p.d1 < 50;
+  return `<details id="p-${p.id}">
+    <summary><span class="index">${p._r}${p._tie ? "=" : ""}</span><span class="main">${esc(p.outcome.replace(/\.$/, ""))}<small>${esc(who)} &nbsp;·&nbsp; ${geo} &nbsp;·&nbsp; ${esc(month(p.deadline))}</small></span>
+    <span class="tag ${low ? "low" : ""}">${esc(label(p))}</span><span class="score">${p.d1.toFixed(1)}<span class="meter"><b class="${low ? "lowbar" : ""}" style="width:${p.d1}%"></b></span></span></summary>
+    <div class="inside"><div class="micro">${p.id} &nbsp;/&nbsp; Check by ${esc(p.deadline || "—")} &nbsp;/&nbsp; Pending</div>
+      <div class="micro gap">What the sources expect</div>${ev}
+      <div class="calc"><div class="micro">How the score is calculated</div><div class="math">(${num}) ÷ (${den}) = <b>${p.d1.toFixed(1)}</b></div></div>
+      ${p.test || p.watch ? `<div class="grid test"><div><div class="micro">Proposed outcome test</div><p>${esc(p.test || "Not written yet.")}</p></div><div><div class="micro">What to watch for</div><p>${esc(p.watch || "—")}</p></div></div>` : ""}
+    </div></details>`;
+}
+function render() {
+  const inCat = D.predictions.filter(p => !cat || p.categories.includes(cat));
+  const n = cat ? D.meta.top_n : D.meta.top_n * 2;
+  let shown = 0;
+  for (const [id, h] of [["#near", "Short term"], ["#long", "Long term"]]) {
+    const list = rankList(inCat.filter(p => p.horizon === h).sort((a, b) => b.d1 - a.d1).slice(0, n));
+    shown += list.length;
+    $(`${id} .rows`).innerHTML = list.length ? list.map(row).join("") : `<p class="empty">No predictions in this horizon for this category.</p>`;
+  }
+  const name = cat ? D.meta.categories[cat] : "Top AI predictions";
+  $("#title").textContent = name; document.title = `${name} · Vibe Trends`;
+  $("#sub").textContent = `${shown} predictions for 2027–30, ranked by who backs them, how firmly they say it and how their earlier forecasts fared.`;
+  $("#status").textContent = `${shown} predictions · Ranks are within each horizon. An equals sign marks a tie.`;
+  const seen = new Map();
+  inCat.forEach(p => p.votes.forEach(v => { if (!seen.has(v.url)) seen.set(v.url, v) }));
+  const srcs = [...seen.values()].sort((a, b) => (b.published || "").localeCompare(a.published || ""));
+  $("#srcdeck").textContent = `${srcs.length} sources stand behind the predictions shown above.`;
+  $("#src tbody").innerHTML = srcs.map(v => `<tr><td>${date(v.published) || "—"}</td><td><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.site)} ↗</a></td><td>${esc(v.voice)}</td></tr>`).join("");
+}
+
+fetch("data.json").then(r => r.json()).then(d => {
+  D = d; const m = d.meta;
+  $("#snap").textContent = date(m.through);
+  $("#cat").insertAdjacentHTML("beforeend", Object.entries(m.categories).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(""));
+  $("#tr tbody").innerHTML = d.track_records.length ? d.track_records.map(t => `<tr><td>${esc(t.voice)}</td><td>${t.hits}</td><td>${t.partial}</td><td>${t.misses}</td><td>${t.graded}</td><td>${(t.raw * 100).toFixed(1)}%</td><td>${(t.adjusted * 100).toFixed(1)}%</td><td>${t.weight.toFixed(3)}×</td></tr>`).join("")
+    : `<tr><td colspan="8">No graded records found in this run.</td></tr>`;
+  $("#foot").textContent = `Vibe Trends / ${date(m.generated)} · ${m.voices.toLocaleString("en-IN")} voices, ${m.predictions.toLocaleString("en-IN")} predictions from ${m.articles.toLocaleString("en-IN")} sources published ${date(m.from)} – ${date(m.through)}. Paraphrases are ours; follow the links for the original wording.`;
+  render();
+  const h = location.hash.match(/^#p-([A-Za-z0-9]+)$/); if (h) { const el = $(`#p-${h[1]}`); if (el) { el.open = true; el.scrollIntoView() } }
+}).catch(() => { $("#near .rows").innerHTML = `<p class="empty">The data could not be loaded. Reload the page to try again.</p>`; });
+$("#cat").addEventListener("change", e => { cat = e.target.value; render(); });
+</script>
