@@ -15,7 +15,7 @@ python3 -m venv .venv && .venv/bin/pip install anthropic httpx trafilatura sente
 .venv/bin/python run.py extract --limit 10   # one stage, capped (smoke tests)
 ```
 
-Keys (`ANTHROPIC_API_KEY`, `TAVILY_API_KEY`) are read from `../vibe-roll/.env`. They are never written anywhere else.
+Keys (`ANTHROPIC_API_KEY`, `TAVILY_API_KEY`, `GITHUB_TOKEN`, `OPENALEX_API_KEY`) are read from this folder's own `.env` (git-ignored). They are never written anywhere else.
 
 ## Stages
 

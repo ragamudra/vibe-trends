@@ -14,7 +14,7 @@ PILOT_SHEET = "1I6674YwR778T3tQNiE9Lgv9ubmLreNcKCavy_3nVaQE"
 ROOT = Path(__file__).resolve().parent.parent
 RUN_DIR = ROOT / "runs" / RUN_ID
 DB_PATH = RUN_DIR / "vt.sqlite"
-ENV_FILE = ROOT.parent / "vibe-roll" / ".env"   # shared Tavily + Anthropic keys
+ENV_FILE = ROOT / ".env"   # this project's own keys (git-ignored); moved out of vibe-roll/.env on 2026-12-28
 
 # ---- Models and budget -----------------------------------------------------------------------------
 MODEL = "claude-haiku-5-5"
